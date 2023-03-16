@@ -1,0 +1,22 @@
+{
+   "name" : "mulle-gfx",
+   "version" : "0.7.56",
+   "description" : "mulle-gfx does something",
+   "keywords" : [],
+   "license" : "UNLICENSED",
+   "repo" : "mulle-gfx/mulle-gfx",
+   "src" : [
+      "src/generic/include-private.h",
+      "src/generic/include.h",
+      "src/mulle-gfx-shlib.c",
+      "src/mulle-gfx.c",
+      "src/mulle-gfx.h",
+      "src/reflect/_mulle-gfx-include-private.h",
+      "src/reflect/_mulle-gfx-include.h",
+      "src/reflect/_mulle-gfx-provide.h"
+   ],
+   "dependencies" : {
+      "mulle-c/mulle-c11": "*",
+      "mulle-core/mulle-core": "*"
+   }
+}
