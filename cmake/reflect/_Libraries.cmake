@@ -11,4 +11,32 @@ if( MULLE_TRACE_INCLUDE)
    message( STATUS "# Include \"${CMAKE_CURRENT_LIST_FILE}\"" )
 endif()
 
-# there are no libraries in the sourcetree
+#
+# Generated from sourcetree: 451793EC-5D5C-48B6-9C02-751DB0B24446;math;no-all-load,no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-import,no-platform-windows,no-share,no-update;m
+# Disable with : `mulle-sourcetree mark math `
+# Disable for this platform: `mulle-sourcetree mark math no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark math no-cmake-sdk-<name>`
+#
+if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
+   if( NOT MATH_LIBRARY)
+      find_library( MATH_LIBRARY NAMES
+         m
+      )
+      message( STATUS "MATH_LIBRARY is ${MATH_LIBRARY}")
+      #
+      # The order looks ascending, but due to the way this file is read
+      # it ends up being descending, which is what we need.
+      #
+      if( MATH_LIBRARY)
+         #
+         # Add MATH_LIBRARY to OS_SPECIFIC_LIBRARIES list.
+         # Disable with: `mulle-sourcetree mark math no-cmake-add`
+         #
+         list( APPEND OS_SPECIFIC_LIBRARIES ${MATH_LIBRARY})
+         # intentionally left blank
+      else()
+         # Disable with: `mulle-sourcetree mark math no-require-link`
+         message( FATAL_ERROR "MATH_LIBRARY was not found")
+      endif()
+   endif()
+   endif()

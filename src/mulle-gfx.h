@@ -10,33 +10,34 @@
  *
  *  version:  major, minor, patch
  */
-#define MULLE_GFX_VERSION  ((0 << 20) | (7 << 8) | 56)
+#define MULLE__GFX_VERSION  ((0 << 20) | (7 << 8) | 56)
 
 
 static inline unsigned int   mulle_gfx_get_version_major( void)
 {
-   return( MULLE_GFX_VERSION >> 20);
+   return( MULLE__GFX_VERSION >> 20);
 }
 
 
 static inline unsigned int   mulle_gfx_get_version_minor( void)
 {
-   return( (MULLE_GFX_VERSION >> 8) & 0xFFF);
+   return( (MULLE__GFX_VERSION >> 8) & 0xFFF);
 }
 
 
 static inline unsigned int   mulle_gfx_get_version_patch( void)
 {
-   return( MULLE_GFX_VERSION & 0xFF);
+   return( MULLE__GFX_VERSION & 0xFF);
 }
 
 
-MULLE_GFX_GLOBAL
+MULLE__GFX_GLOBAL
 uint32_t   mulle_gfx_get_version( void);
 
 
 #include <mulle-core/mulle-core.h>
 #include <mulle-bitmap/mulle-bitmap.h>
+#include <mulle-fparray/mulle-fparray.h>
 #include <mulle-framebuffer/mulle-framebuffer.h>
 #include <mulle-geometry/mulle-geometry.h>
 #include <mulle-quadtree/mulle-quadtree.h>

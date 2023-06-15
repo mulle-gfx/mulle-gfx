@@ -27,17 +27,19 @@ include( Files)
 include( IDESupport OPTIONAL)
 
 
-unset( SUB_PROJECT_NAMES)
-file( GLOB SUB_PROJECT_PATHS src/mulle-*)
+if( NOT CACHE{SUB_PROJECT_NAMES})
+   unset( SUB_PROJECT_NAMES)
+   file( GLOB SUB_PROJECT_PATHS src/mulle-*)
 
-foreach( SUB_PROJECT_PATH ${SUB_PROJECT_PATHS})
-   if( IS_DIRECTORY "${SUB_PROJECT_PATH}")
-      get_filename_component( SUB_PROJECT_NAME "${SUB_PROJECT_PATH}" NAME)
-      list( APPEND SUB_PROJECT_NAMES "${SUB_PROJECT_NAME}")
-      message( STATUS "SUB_PROJECT_NAME = ${SUB_PROJECT_NAME}")
-   endif()
-endforeach()
-set( SUB_PROJECT_NAMES ${SUB_PROJECT_NAMES} CACHE INTERNAL "sub-project names")
+   foreach( SUB_PROJECT_PATH ${SUB_PROJECT_PATHS})
+      if( IS_DIRECTORY "${SUB_PROJECT_PATH}")
+         get_filename_component( SUB_PROJECT_NAME "${SUB_PROJECT_PATH}" NAME)
+         list( APPEND SUB_PROJECT_NAMES "${SUB_PROJECT_NAME}")
+         message( STATUS "SUB_PROJECT_NAME = ${SUB_PROJECT_NAME}")
+      endif()
+   endforeach()
+   set( SUB_PROJECT_NAMES ${SUB_PROJECT_NAMES} CACHE INTERNAL "sub-project names")
+endif()
 
 
 if( "${MULLE_PROJECT_TYPE}" STREQUAL "Executable")
@@ -80,8 +82,8 @@ elseif( "${MULLE_PROJECT_TYPE}" STREQUAL "Library")
       #
       # need to install like the embedded subprojects would
       #
-      unset(REMAINING_HEADER)
-      foreach( TMP_HEADER ${INSTALL_PUBLIC_HEADERS};${PUBLIC_GENERIC_HEADERS})
+      unset( REMAINING_HEADER)
+      foreach( TMP_HEADER ${PROJECT_INSTALLABLE_HEADERS})
          get_filename_component( TMP_PROJECT_NAME "${TMP_HEADER}" DIRECTORY)
          get_filename_component( TMP_PROJECT_NAME "${TMP_PROJECT_NAME}" NAME)
          list( FIND SUB_PROJECT_NAMES "${TMP_PROJECT_NAME}" TMP_INDEX)
@@ -90,13 +92,14 @@ elseif( "${MULLE_PROJECT_TYPE}" STREQUAL "Library")
          file( REAL_PATH "${TMP_HEADER}" TMP_HEADER)
          if( NOT( "${TMP_INDEX}" EQUAL -1))
             install( FILES ${TMP_HEADER} DESTINATION "include/${TMP_PROJECT_NAME}")
+            message( STATUS "Install ${TMP_HEADER} into include/${TMP_PROJECT_NAME}")
          else()
             list( APPEND REMAINING_HEADER "${TMP_HEADER}")
          endif()
       endforeach()
 
       install( FILES ${REMAINING_HEADER} DESTINATION "include/${PROJECT_NAME}")
-      # install( FILES ${CMAKE_INCLUDES} DESTINATION include/${PROJECT_NAME}/cmake")
+      install( FILES ${INSTALL_CMAKE_INCLUDES} DESTINATION "include/${PROJECT_NAME}/cmake")
 
       # short cut out
       if( NOT COMPILE_PHASE AND NOT LINK_PHASE)

@@ -12,13 +12,26 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 #
-# Generated from sourcetree: C1C9A8FE-BE71-4CD8-8C00-77DEBEBB9ED8;mulle-core;no-all-load,no-cmake-loader,no-cmake-searchpath,no-import;
+# Generated from sourcetree: C1C9A8FE-BE71-4CD8-8C00-77DEBEBB9ED8;mulle-core;no-all-load,no-cmake-inherit,no-cmake-loader,no-cmake-searchpath,no-import,no-singlephase;
 # Disable with : `mulle-sourcetree mark mulle-core no-link`
 # Disable for this platform: `mulle-sourcetree mark mulle-core no-cmake-platform-${MULLE_UNAME}`
 # Disable for a sdk: `mulle-sourcetree mark mulle-core no-cmake-sdk-<name>`
 #
 if( NOT MULLE_CORE_LIBRARY)
-   find_library( MULLE_CORE_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX} mulle-core NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
+   if( DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+      find_library( MULLE_CORE_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
+         mulle-core
+         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
+      )
+   else()
+      find_library( MULLE_CORE_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
+         mulle-core
+      )
+   endif()
    message( STATUS "MULLE_CORE_LIBRARY is ${MULLE_CORE_LIBRARY}")
    #
    # The order looks ascending, but due to the way this file is read
@@ -30,36 +43,7 @@ if( NOT MULLE_CORE_LIBRARY)
       # Disable with: `mulle-sourcetree mark mulle-core no-cmake-add`
       #
       list( APPEND DEPENDENCY_LIBRARIES ${MULLE_CORE_LIBRARY})
-      #
-      # Inherit information from dependency.
-      # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
-      # Disable with: `mulle-sourcetree mark mulle-core no-cmake-inherit`
-      #
-      # temporarily expand CMAKE_MODULE_PATH
-      get_filename_component( _TMP_MULLE_CORE_ROOT "${MULLE_CORE_LIBRARY}" DIRECTORY)
-      get_filename_component( _TMP_MULLE_CORE_ROOT "${_TMP_MULLE_CORE_ROOT}" DIRECTORY)
-      #
-      #
-      # Search for "DependenciesAndLibraries.cmake" to include.
-      # Disable with: `mulle-sourcetree mark mulle-core no-cmake-dependency`
-      #
-      foreach( _TMP_MULLE_CORE_NAME "mulle-core")
-         set( _TMP_MULLE_CORE_DIR "${_TMP_MULLE_CORE_ROOT}/include/${_TMP_MULLE_CORE_NAME}/cmake")
-         # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_MULLE_CORE_DIR}/DependenciesAndLibraries.cmake")
-            unset( MULLE_CORE_DEFINITIONS)
-            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_CORE_DIR}")
-            #
-            include( "${_TMP_MULLE_CORE_DIR}/DependenciesAndLibraries.cmake")
-            #
-            #
-            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_CORE_DIR}")
-            list( APPEND INHERITED_DEFINITIONS ${MULLE_CORE_DEFINITIONS})
-            break()
-         else()
-            message( STATUS "${_TMP_MULLE_CORE_DIR}/DependenciesAndLibraries.cmake not found")
-         endif()
-      endforeach()
+      # intentionally left blank
    else()
       # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
       message( FATAL_ERROR "MULLE_CORE_LIBRARY was not found")

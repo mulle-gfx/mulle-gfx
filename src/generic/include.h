@@ -30,14 +30,14 @@
 
 #include <mulle-core/mulle-core.h>
 
-#ifndef MULLE_GFX_GLOBAL
-# ifdef MULLE_GFX_BUILD
-#  define MULLE_GFX_GLOBAL    MULLE_C_GLOBAL
+#ifndef MULLE__GFX_GLOBAL
+# ifdef MULLE__GFX_BUILD
+#  define MULLE__GFX_GLOBAL    MULLE_C_GLOBAL
 # else
-#  if defined( MULLE_GFX_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE_GFX_INCLUDE_STATIC))
-#   define MULLE_GFX_GLOBAL   MULLE_C_GLOBAL
+#  if defined( MULLE__GFX_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE__GFX_INCLUDE_STATIC))
+#   define MULLE__GFX_GLOBAL   MULLE_C_GLOBAL
 #  else
-#   define MULLE_GFX_GLOBAL   extern
+#   define MULLE__GFX_GLOBAL   extern
 #  endif
 # endif
 #endif
