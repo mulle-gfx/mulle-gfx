@@ -16,7 +16,8 @@ src/mulle-bitmap/bmp-writer.c
 src/mulle-fparray/mulle--floatarray.c
 src/mulle-fparray/mulle-fparray.c
 src/mulle-framebuffer/mulle-framebuffer.c
-src/mulle-geometry/CAAngle.c
+src/mulle-geometry/CACircle.c
+src/mulle-geometry/CADirection.c
 src/mulle-geometry/CAPolarPoint.c
 src/mulle-geometry/CAQuadratic.c
 src/mulle-geometry/CGAffineTransform.c

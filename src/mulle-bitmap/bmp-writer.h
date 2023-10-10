@@ -1,0 +1,1 @@
+../../../mulle-bitmap/src/bmp-writer.h

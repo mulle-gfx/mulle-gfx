@@ -78,8 +78,11 @@ src/mulle-framebuffer/mulle-framebuffer.h
 src/mulle-framebuffer/_mulle-framebuffer-include.h
 src/mulle-framebuffer/_mulle-framebuffer-provide.h
 src/mulle-geometry/CAAngle.h
+src/mulle-geometry/CACircle.h
+src/mulle-geometry/CADirection.h
 src/mulle-geometry/CAPolarPoint.h
 src/mulle-geometry/CAQuadratic.h
+src/mulle-geometry/CARotation.h
 src/mulle-geometry/CGAffineTransform.h
 src/mulle-geometry/CGBase.h
 src/mulle-geometry/CGGeometry.h
@@ -87,6 +90,7 @@ src/mulle-geometry/mulle-geometry.h
 src/mulle-geometry/_mulle-geometry-include.h
 src/mulle-geometry/_mulle-geometry-provide.h
 src/mulle-gfx.h
+src/mulle-layout/MulleCornerInsets.h
 src/mulle-layout/MulleEdgeInsets.h
 src/mulle-layout/MulleGrid.h
 src/mulle-layout/MulleLayoutContent.h
