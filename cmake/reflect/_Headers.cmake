@@ -17,6 +17,7 @@ src/mulle-bitmap
 src/mulle-fparray
 src/mulle-framebuffer
 src/mulle-geometry
+src/mulle-hexcolor
 src/mulle-layout
 src/mulle-quadtree
 )
@@ -65,7 +66,8 @@ src/mulle-bitmap/CGBitmap.h
 src/mulle-bitmap/bmp-writer.h
 src/mulle-bitmap/mulle-bitmap.h
 src/mulle-bitmap/_mulle-bitmap-include.h
-src/mulle-bitmap/_mulle-bitmap-provide.h
+src/mulle-bitmap/stb_image.h
+src/mulle-bitmap/stb_image_resize2.h
 src/mulle-fparray/mulle--floatarray.h
 src/mulle-fparray/mulle-floatarray.h
 src/mulle-fparray/mulle-fparray.h
@@ -90,6 +92,10 @@ src/mulle-geometry/mulle-geometry.h
 src/mulle-geometry/_mulle-geometry-include.h
 src/mulle-geometry/_mulle-geometry-provide.h
 src/mulle-gfx.h
+src/mulle-hexcolor/CGHexColorConstants.h
+src/mulle-hexcolor/CGHexColorNames.h
+src/mulle-hexcolor/CGHexColor.h
+src/mulle-hexcolor/mulle-hexcolor.h
 src/mulle-layout/MulleCornerInsets.h
 src/mulle-layout/MulleEdgeInsets.h
 src/mulle-layout/MulleGrid.h

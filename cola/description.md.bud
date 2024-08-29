@@ -1,0 +1,9 @@
+This is an almagamation of [mulle-gfx](//github.com/mulle-gfx) except
+[mulle-color](//github.com/mulle-gfx/mulle-color) which needs special treatment.
+
+The advantages of using **mulle-gfx** are:
+
+* compiles faster than two dozens of individual projects
+* you only need to link against one library file
+* `#include` statements may remain unchanged or simplify to `#include <mulle-gfx/mulle-gfx.h>`
+

@@ -98,6 +98,18 @@ elseif( "${MULLE_PROJECT_TYPE}" STREQUAL "Library")
          endif()
       endforeach()
 
+      #
+      # special treatment for stb-image.h and stb_image_resize2.h
+      # stb-image.h is exposed for nanovg, so do the same for the resize
+      # header as well...
+      #
+      # TODO: maybe needs own library ? :)
+      #
+      list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image.h")
+      list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image_resize2.h")
+      install( FILES "src/mulle-bitmap/stb_image.h" DESTINATION "include")
+      install( FILES "src/mulle-bitmap/stb_image_resize2.h" DESTINATION "include")
+
       install( FILES ${REMAINING_HEADER} DESTINATION "include/${PROJECT_NAME}")
       install( FILES ${INSTALL_CMAKE_INCLUDES} DESTINATION "include/${PROJECT_NAME}/cmake")
 

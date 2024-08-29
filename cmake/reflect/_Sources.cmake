@@ -25,6 +25,7 @@ src/mulle-geometry/CGGeometry.c
 src/mulle-geometry/mulle-geometry.c
 src/mulle-gfx.c
 src/mulle-gfx-shlib.c
+src/mulle-hexcolor/CGHexColorNames.c
 src/mulle-layout/MulleGrid.c
 src/mulle-layout/MulleLayoutContent.c
 src/mulle-layout/MulleLayoutPartition.c

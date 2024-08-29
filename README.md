@@ -1,33 +1,89 @@
 # mulle-gfx
 
-#### 🛸 mulle-gfx does something
+#### 
 
-It works, sometimes.
+This is an almagamation of [mulle-gfx](//github.com/mulle-gfx) except
+[mulle-color](//github.com/mulle-gfx/mulle-color) which needs special treatment.
+
+The advantages of using **mulle-gfx** are:
+
+* compiles faster than two dozens of individual projects
+* you only need to link against one library file
+* `#include` statements may remain unchanged or simplify to `#include <mulle-gfx/mulle-gfx.h>`
 
 
-## mulle-sde
 
-This is a [mulle-sde](//github.com/mulle-sde) project. mulle-sde combines
-recursive package management with cross-platform builds via **cmake**:
 
-| Action  | Command                               | Description               |
-|---------|---------------------------------------|---------------------------|
-| Build   | `mulle-sde craft [--release/--debug]` | Builds into local `kitchen` folder |
-| Add     | `mulle-sde dependency add --c --github <|GITHUB_USER|> mulle-gfx` | Add mulle-gfx to another mulle-sde project as a dependency |
-| Install | `mulle-sde install --prefix /usr/local https://github.com/<|GITHUB_USER|>/mulle-gfx.git` | Like `make install` |
+| Release Version                                       | Release Notes
+|-------------------------------------------------------|--------------
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-gfx.svg?branch=release) [![Build Status](https://github.com/mulle-gfx/mulle-gfx/workflows/CI/badge.svg?branch=release)](//github.com/mulle-gfx/mulle-gfx/actions) | [RELEASENOTES](RELEASENOTES.md) |
 
+
+
+
+
+
+### You are here
+
+![Overview](overview.dot.svg)
+
+
+
+## Constituents
+
+Add another constituent to the amalgamation with:
+
+``` bash
+mulle-sde dependency add --amalgamated \
+                         --fetchoptions "clibmode=copy" \
+                         --address src/mulle-hexcolor \
+                         clib:mulle-c/mulle-hexcolor
+```
+
+Then edit `mulle-gfx.h` and add the envelope header to the others.
+
+
+![Overview](overview.dot.svg)
+
+| Constituent                                  | Description
+|----------------------------------------------|-----------------------
+| [mulle-bitmap](https://github.com/mulle-gfx/mulle-bitmap) | 👾 mulle-bitmap describes and handles... bitmaps
+| [mulle-fparray](https://github.com/mulle-gfx/mulle-fparray) | 🛸 mulle-fparray does something
+| [mulle-framebuffer](https://github.com/mulle-gfx/mulle-framebuffer) | 💺 mulle-framebuffer combines mulle-geometry with mulle-bitmap
+| [mulle-geometry](https://github.com/mulle-gfx/mulle-geometry) | 🔭 Basic geometric types
+| [mulle-layout](https://github.com/mulle-gfx/mulle-layout) | 📏 Rectangle geometry and manual layouting
+| [mulle-quadtree](https://github.com/mulle-gfx/mulle-quadtree) | 🌴 mulle-quadtree for tracking rectangles
+
+
+
+## Add
+
+Use [mulle-sde](//github.com/mulle-sde) to add mulle-gfx to your project:
+
+``` sh
+mulle-sde add github:mulle-gfx/mulle-gfx
+```
+
+This library does not include [mulle-atinit](//github.com/mulle-core/mulle-atinit)
+and [mulle-atexit](//github.com/mulle-core/mulle-atexit) and
+[mulle-testallocator](//github.com/mulle-core/mulle-testallocator). If you
+add these libraries, it is important that mulle-core is added before them.
+
+## Install
+
+### Install with mulle-sde
+
+Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-gfx and all dependencies:
+
+``` sh
+mulle-sde install --prefix /usr/local \
+   https://github.com/mulle-gfx/mulle-gfx/archive/latest.tar.gz
+```
 
 ### Manual Installation
 
-
-Install the requirements:
-
-| Requirements                                      | Description             |
-|---------------------------------------------------|-------------------------|
-| [some-requirement](//github.com/some/requirement) | Some requirement        |
-
-
-Install into `/usr/local`:
+Download the latest [tar](https://github.com/mulle-gfx/mulle-gfx/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/mulle-gfx/mulle-gfx/archive/refs/tags/latest.zip) archive and unpack it. Then install
+**mulle-gfx** into `/usr/local` with [cmake](https://cmake.org):
 
 ``` sh
 cmake -B build \
@@ -37,3 +93,11 @@ cmake -B build \
 cmake --build build --config Release &&
 cmake --install build --config Release
 ```
+
+
+## Author
+
+[Nat!](https://mulle-kybernetik.com/weblog) for Mulle kybernetiK  
+
+
+

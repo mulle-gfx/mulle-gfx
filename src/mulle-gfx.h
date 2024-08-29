@@ -40,6 +40,7 @@ uint32_t   mulle_gfx_get_version( void);
 #include <mulle-fparray/mulle-fparray.h>
 #include <mulle-framebuffer/mulle-framebuffer.h>
 #include <mulle-geometry/mulle-geometry.h>
+#include <mulle-hexcolor/mulle-hexcolor.h>
 #include <mulle-quadtree/mulle-quadtree.h>
 #include <mulle-layout/mulle-layout.h>
 
