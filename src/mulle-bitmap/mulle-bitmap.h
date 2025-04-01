@@ -12,7 +12,8 @@
 
 // hand coded, because stb_image.h is differently placed
 #include "CGBitmap.h"
-#include "bmp-writer.h"
+#include "CGBitmap+STBImage.h"
+#include "CGBitmap+BMP.h"
 #include <stb_image.h>
 
 // #include "_mulle-bitmap-provide.h"

@@ -1,6 +1,6 @@
 mulle-core;${MULLE__CORE_NODETYPE:-git};no-all-load,no-cmake-inherit,no-cmake-loader,no-cmake-searchpath,no-import,no-singlephase;C1C9A8FE-BE71-4CD8-8C00-77DEBEBB9ED8;${MULLE__CORE_URL:-https://github.com/mulle-core/mulle-core.git};${MULLE__CORE_BRANCH};${MULLE__CORE_TAG};;
 src/mulle-bitmap;clib;no-all-load,no-build,no-clobber,no-header,no-import,no-link,no-readwrite,no-share,no-share-shirk;59227AF8-B0F9-4767-B245-B02829187C13;clib:mulle-gfx/mulle-bitmap;;;clibmode=copy;
-src/mulle-framebuffer;clib;no-all-load,no-build,no-clobber,no-header,no-import,no-link,no-readwrite,no-share,no-share-shirk;8433783D-6787-4FEC-A190-C77966CA4154;clib:mulle-gfx/mulle-framebuffer;;;clibmode=copy;
+src/mulle-frame;clib;no-all-load,no-build,no-clobber,no-header,no-import,no-link,no-readwrite,no-share,no-share-shirk;8433783D-6787-4FEC-A190-C77966CA4154;clib:mulle-gfx/mulle-frame;;;clibmode=copy;
 src/mulle-geometry;clib;no-all-load,no-build,no-clobber,no-header,no-import,no-link,no-readwrite,no-share,no-share-shirk;C758AD4E-5A1E-46D7-8A3D-92DB82263CAB;clib:mulle-gfx/mulle-geometry;;;;
 src/mulle-layout;clib;no-all-load,no-build,no-clobber,no-header,no-import,no-link,no-readwrite,no-share,no-share-shirk;084AC49B-B6CF-4B6D-AFCE-8574415DE257;clib:mulle-gfx/mulle-layout;;;clibmode=copy;
 src/mulle-quadtree;clib;no-all-load,no-build,no-clobber,no-header,no-import,no-link,no-readwrite,no-share,no-share-shirk;77BAAEC5-8530-44DE-B70A-3CA65C73444A;clib:mulle-gfx/mulle-quadtree;;;clibmode=copy;

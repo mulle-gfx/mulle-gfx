@@ -11,11 +11,12 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/mulle-bitmap/CGBitmap+BMP.c
+src/mulle-bitmap/CGBitmap+STBImage.c
 src/mulle-bitmap/CGBitmap.c
-src/mulle-bitmap/bmp-writer.c
 src/mulle-fparray/mulle--floatarray.c
 src/mulle-fparray/mulle-fparray.c
-src/mulle-framebuffer/mulle-framebuffer.c
+src/mulle-frame/mulle-frame.c
 src/mulle-geometry/CACircle.c
 src/mulle-geometry/CADirection.c
 src/mulle-geometry/CAPolarPoint.c

@@ -1,33 +1,7 @@
 #include "CGBitmap.h"
 
+#include <math.h>
 
-// Check the stb_image_resize2.h and stb_image.h for more details about
-// these defined and other compiler flags:
-//
-// define STBI_SSE2
-// define STBI_NEON
-// define STBIR_SSE2
-// define STBIR_NEON
-//
-// these defines are probably useful to set depending on architecture,
-// let cmake do this... BUT! then also set these flags in mulle-gfx
-//
-
-#ifndef NO_STB_IMAGE_IMPLEMENTATION
-# define STB_IMAGE_IMPLEMENTATION
-#endif
-// we don't want <math.h> here for now, so don't do those until i need them
-#define STBI_NO_LINEAR
-#define STBI_NO_HDR
-
-// we don't need all image formats so turn off some
-//#define STBI_NO_GIF
-#define STBI_NO_TGA
-#define STBI_NO_PSD
-#define STBI_NO_PIC
-#define STBI_NO_PNM
-#define STBI_NO_BMP   // have own BMP writer
-#include <stb_image.h>
 
 //
 //
@@ -39,6 +13,25 @@
 
 # include <stb_image_resize2.h>
 #endif
+
+
+static void   stbir_image_allocator_free( void *block, struct mulle_allocator *allocator)
+{
+   STBIR_FREE( block, 0);
+}
+
+
+// the stbi_image allocator is just there for freeing resized image data
+struct mulle_allocator   mulle_stbir_allocator =
+{
+   .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
+   .realloc = (void *(*)( void *, size_t, struct mulle_allocator *)) abort,
+   .free    = stbir_image_allocator_free,
+   .fail    = mulle_allocation_fail
+};
+
+
+
 
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
 static void   *MonochromeByteRead( void *p_in, float rgba[ 4])
@@ -366,8 +359,8 @@ static void  _CGBitmapConvert( struct CGBitmap dstImage,
    IO_function_t              srcIO;
    struct CGBitmapInfo        srcInfo;
    struct CGBitmapInfo        dstInfo;
-   struct MulleIntegerPoint   dstPoint;
-   struct MulleIntegerPoint   srcPoint;
+   struct CGPixelPoint   dstPoint;
+   struct CGPixelPoint   srcPoint;
    void                       *p;
    void                       *q;
 
@@ -464,7 +457,7 @@ static int  _CGBitmapConvertSTB( struct CGBitmap dstImage, struct CGBitmap srcIm
                       dstImage.bytes,
                       dstImage.info.size.width,
                       dstImage.info.size.height,
-                      srcImage.info.stride,
+                      dstImage.info.stride,
                       STBIR_RGBA,        // default, changed below
                       STBIR_TYPE_UINT8); // default, changed below
 
@@ -508,14 +501,14 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
    if( CGBitmapInfoGetEncoding( srcInfo) != CGBitmapInfoGetEncoding( dstInfo))
       change |= EncodingChange;
       // just a geometry change ?
-   if( ! MulleIntegerSizeEqualToIntegerSize( srcInfo.size, dstInfo.size))
+   if( ! CGPixelSizeEqualToPixelSize( srcInfo.size, dstInfo.size))
       change |= GeometryChange;
    if( srcInfo.stride != dstInfo.stride)
       change |= StrideChange;
       // just a stride change
 
    allocator = allocator ? allocator : &mulle_default_allocator;
-   length    = CGBitmapInfoGetAllocationSize( dstInfo);
+   length    = CGBitmapInfoGetAllocationLength( dstInfo);
    dstBytes  = mulle_allocator_malloc( allocator, length);
    dstImage  = CGBitmapMake( dstBytes, dstInfo, allocator);
 
@@ -541,7 +534,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
       // the conversion is pretty lame: we convert to RGBA float and then
       // convert to what we want, if the encoding differs.
       // TODO: use STB if available ?
-      if( MulleIntegerSizeEqualToIntegerSize( dstInfo.size, srcImage.info.size))
+      if( CGPixelSizeEqualToPixelSize( dstInfo.size, srcImage.info.size))
       {
          _CGBitmapCopy( dstImage, srcImage);
          return( dstImage);
@@ -563,7 +556,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
 }
 
 
-static inline struct MulleIntegerRect   MulleIntegerRectStandardize( struct MulleIntegerRect  r)
+static inline struct CGPixelRect   CGPixelRectStandardize( struct CGPixelRect  r)
 {
    if( r.size.width < 0)
    {
@@ -581,18 +574,18 @@ static inline struct MulleIntegerRect   MulleIntegerRectStandardize( struct Mull
 
 
 
-struct MulleIntegerRect   MulleIntegerRectIntersection( struct MulleIntegerRect r1,
-                                                        struct MulleIntegerRect r2)
+struct CGPixelRect   CGPixelRectIntersection( struct CGPixelRect r1,
+                                              struct CGPixelRect r2)
 {
    NSInteger  x1, y1, x2, y2;
 
-   r1 = MulleIntegerRectStandardize( r1);
-   r2 = MulleIntegerRectStandardize( r2);
+   r1 = CGPixelRectStandardize( r1);
+   r2 = CGPixelRectStandardize( r2);
 
    if( r1.origin.x < r2.origin.x)
    {
       if( r1.origin.x + r1.size.width < r2.origin.x)
-         return( MulleIntegerRectNull);
+         return( CGPixelRectNull);
 
       x1 = NSIntegerMinimum( r1.origin.x + r1.size.width, r2.origin.x);
       x2 = NSIntegerMinimum( r1.origin.x + r1.size.width, r2.origin.x + r2.size.width);
@@ -600,7 +593,7 @@ struct MulleIntegerRect   MulleIntegerRectIntersection( struct MulleIntegerRect 
    else
    {
       if( r2.origin.x + r2.size.width < r1.origin.x)
-         return( MulleIntegerRectNull);
+         return( CGPixelRectNull);
 
       x1 = NSIntegerMinimum( r2.origin.x + r2.size.width, r1.origin.x);
       x2 = NSIntegerMinimum( r2.origin.x + r2.size.width, r1.origin.x + r1.size.width);
@@ -609,7 +602,7 @@ struct MulleIntegerRect   MulleIntegerRectIntersection( struct MulleIntegerRect 
    if( r1.origin.y < r2.origin.y)
    {
       if ( r1.origin.y + r1.size.height < r2.origin.y)
-         return( MulleIntegerRectNull);
+         return( CGPixelRectNull);
 
       y1 = NSIntegerMinimum( r1.origin.y + r1.size.height, r2.origin.y);
       y2 = NSIntegerMinimum( r1.origin.y + r1.size.height, r2.origin.y + r2.size.height);
@@ -617,23 +610,23 @@ struct MulleIntegerRect   MulleIntegerRectIntersection( struct MulleIntegerRect 
    else
    {
       if( r2.origin.y + r2.size.height < r1.origin.y)
-         return( MulleIntegerRectNull);
+         return( CGPixelRectNull);
 
       y1 = NSIntegerMinimum( r2.origin.y + r2.size.height, r1.origin.y);
       y2 = NSIntegerMinimum( r2.origin.y + r2.size.height, r1.origin.y + r1.size.height);
    }
 
-   return( MulleIntegerRectMake( x1, y1, x2 - x1, y2 - y1));
+   return( CGPixelRectMake( x1, y1, x2 - x1, y2 - y1));
 }
 
 
-struct MulleIntegerRect   MulleIntegerRectUnion( struct MulleIntegerRect r1,
-                                                 struct MulleIntegerRect r2)
+struct CGPixelRect   CGPixelRectUnion( struct CGPixelRect r1,
+                                       struct CGPixelRect r2)
 {
    NSInteger x1, y1, x2, y2;
 
-    r1 = MulleIntegerRectStandardize( r1);
-    r2 = MulleIntegerRectStandardize( r2);
+    r1 = CGPixelRectStandardize( r1);
+    r2 = CGPixelRectStandardize( r2);
 
     if (r1.origin.x < r2.origin.x) {
         x1 = r1.origin.x;
@@ -657,6 +650,191 @@ struct MulleIntegerRect   MulleIntegerRectUnion( struct MulleIntegerRect r1,
         y2 = r2.origin.y + r2.size.height;
     }
 
-    return( MulleIntegerRectMake( x1, y1, x2 - x1, y2 - y1));
+    return( CGPixelRectMake( x1, y1, x2 - x1, y2 - y1));
 }
+
+
+int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
+                                           struct CGPixelPoint point,
+                                           float rgba[ 4])
+{
+   NSInteger          stride;
+   CGBitmapEncoding   encoding;
+   void               *bytes;
+
+   if( point.x < 0 || point.y < 0 || point.x >= bitmap->info.size.width || point.y >= bitmap->info.size.height)
+      goto fail;
+
+   encoding = bitmap->info.encoding;
+   stride   = bitmap->info.stride;
+   bytes    = bitmap->bytes;
+
+   if( CGBitmapEncodingIsFlipped( encoding))
+   {
+      encoding = CGBitmapEncodingByFlipping( encoding);
+      bytes    = &((char *) bitmap->bytes)[ (bitmap->info.size.height - 1) * stride];
+      stride   = - stride;
+   }
+
+   switch( encoding)
+   {
+   case CGBitmapEncodingMonochromeBytes   :
+      {
+         unsigned char   *pixel;
+
+         pixel    = (unsigned char *) bytes + (point.y * stride) + point.x;
+         rgba[ 0] =
+         rgba[ 1] =
+         rgba[ 2] = pixel[ 0] / 255.0;
+         rgba[ 3] = 1.0f;
+         return( 1);
+      }
+   case CGBitmapEncodingRGBBytes   :
+      {
+         unsigned char *pixel;
+
+         pixel    = (unsigned char *) bytes + (point.y * stride) + (point.x * 3);
+         rgba[ 0] = pixel[ 0] / 255.0;
+         rgba[ 1] = pixel[ 1] / 255.0;
+         rgba[ 2] = pixel[ 2] / 255.0;
+         rgba[ 3] = 1.0f;
+         return( 1);
+      }
+
+   case CGBitmapEncodingRGBABytes  :
+      {
+         unsigned char *pixel;
+
+         pixel    = (unsigned char *) bytes + (point.y * stride) + (point.x * 4);
+         rgba[ 0] = pixel[ 0] / 255.0;
+         rgba[ 1] = pixel[ 1] / 255.0;
+         rgba[ 2] = pixel[ 2] / 255.0;
+         rgba[ 3] = pixel[ 3] / 255.0;
+         return( 1);
+      }
+
+   case CGBitmapEncodingMonochromeFloats  :
+      {
+         float   *pixel;
+
+         pixel    = (float *) ((char *) bytes + (point.y * stride)) + point.x;
+         rgba[ 0] =
+         rgba[ 1] =
+         rgba[ 2] = pixel[ 0];
+         rgba[ 3] = 1.0f;
+         return( 1);
+      }
+
+   case CGBitmapEncodingRGBFloats  :
+      {
+         float   *pixel;
+
+         pixel    = (float *) ((char *) bytes + (point.y * stride)) + (point.x * 3);
+         rgba[ 0] = pixel[ 0];
+         rgba[ 1] = pixel[ 1];
+         rgba[ 2] = pixel[ 2];
+         rgba[ 3] = 1.0f;
+         return( 1);
+      }
+
+   case CGBitmapEncodingRGBAFloats :
+      {
+         float   *pixel;
+
+         pixel    = (float *) ((char *) bytes + (point.y * stride)) + (point.x * 4);
+         rgba[ 0] = pixel[ 0];
+         rgba[ 1] = pixel[ 1];
+         rgba[ 2] = pixel[ 2];
+         rgba[ 3] = pixel[ 3];
+         return( 1);
+      }
+   }
+
+fail:
+   rgba[ 0] = 0.0f;
+   rgba[ 1] = 0.0f;
+   rgba[ 2] = 0.0f;
+   rgba[ 3] = 0.0f;
+   return( 0);
+}
+
+
+void   CGBitmapColorAverage1x1AtPoint( struct CGBitmap bitmap, float fp_x, float fp_y, float rgba[ 4])
+{
+   float       pixels[ 2][ 2][ 4];
+   float       weights[ 2][ 2];
+   NSInteger   x;
+   NSInteger   y;
+   float       frac_x;
+   float       frac_y;
+
+   if( CGBitmapIsNull( bitmap))
+   {
+      rgba[ 0] = 0;
+      rgba[ 1] = 0;
+      rgba[ 2] = 0;
+      rgba[ 3] = 0;
+      return;
+   }
+
+   x = (NSInteger) floorf( fp_x);
+   y = (NSInteger) floorf( fp_y);
+
+   frac_x = (fp_x < 0) ? 1.0 + fmodf( fp_x, 1.0) : fmodf( fp_x, 1.0);
+   frac_y = (fp_y < 0) ? 1.0 + fmodf( fp_y, 1.0) : fmodf( fp_y, 1.0);
+
+   memset( weights, 0, sizeof( weights));
+
+   if( _CGBitmapGetPixelRGBAFloatComponents( &bitmap, CGPixelPointMake(     x, y),     pixels[ 0][ 0]))
+      weights[ 0][ 0] = (1.0 - frac_x) * (1.0 - frac_y);
+   if( _CGBitmapGetPixelRGBAFloatComponents( &bitmap, CGPixelPointMake( x + 1, y),     pixels[ 0][ 1]))
+      weights[ 0][ 1] = frac_x         * (1.0 - frac_y);
+   if( _CGBitmapGetPixelRGBAFloatComponents( &bitmap, CGPixelPointMake(     x, y + 1), pixels[ 1][ 0]))
+      weights[ 1][ 0] = (1.0 - frac_x) * frac_y;
+   if( _CGBitmapGetPixelRGBAFloatComponents( &bitmap, CGPixelPointMake( x + 1, y + 1), pixels[ 1][ 1]))
+      weights[ 1][ 1] = frac_x         * frac_y;
+
+   rgba[ 0] = pixels[ 0][ 0][ 0] * weights[ 0][ 0]
+              + pixels[ 0][ 1][ 0] * weights[ 0][ 1]
+              + pixels[ 1][ 0][ 0] * weights[ 1][ 0]
+              + pixels[ 1][ 1][ 0] * weights[ 1][ 1];
+
+   rgba[ 1] = pixels[ 0][ 0][ 1] * weights[ 0][ 0]
+              + pixels[ 0][ 1][ 1] * weights[ 0][ 1]
+              + pixels[ 1][ 0][ 1] * weights[ 1][ 0]
+              + pixels[ 1][ 1][ 1] * weights[ 1][ 1];
+
+   rgba[ 2] = pixels[ 0][ 0][ 2] * weights[ 0][ 0]
+              + pixels[ 0][ 1][ 2] * weights[ 0][ 1]
+              + pixels[ 1][ 0][ 2] * weights[ 1][ 0]
+              + pixels[ 1][ 1][ 2] * weights[ 1][ 1];
+
+   rgba[ 3] = pixels[ 0][ 0][ 3] * weights[ 0][ 0]
+              + pixels[ 0][ 1][ 3] * weights[ 0][ 1]
+              + pixels[ 1][ 0][ 3] * weights[ 1][ 0]
+              + pixels[ 1][ 1][ 3] * weights[ 1][ 1];
+}
+
+
+char   *CGBitmapEncodingUTF8String( CGBitmapEncoding encoding)
+{
+   // these two are the only "main" encodings in use
+   switch( encoding)
+   {
+   case CGBitmapEncodingRGBABytes             : return( "CGBitmapEncodingRGBABytes");
+   case CGBitmapEncodingFlipYRGBABytes        : return( "CGBitmapEncodingFlipYRGBABytes");
+   case CGBitmapEncodingRGBAFloats            : return( "CGBitmapEncodingRGBAFloats");
+   case CGBitmapEncodingFlipYRGBAFloats       : return( "CGBitmapEncodingFlipYRGBAFloats");
+   case CGBitmapEncodingMonochromeBytes       : return( "CGBitmapEncodingMonochromeBytes");
+   case CGBitmapEncodingFlipYMonochromeBytes  : return( "CGBitmapEncodingFlipYMonochromeBytes");
+   case CGBitmapEncodingMonochromeFloats      : return( "CGBitmapEncodingMonochromeFloats");
+   case CGBitmapEncodingFlipYMonochromeFloats : return( "CGBitmapEncodingFlipYMonochromeFloats");
+   case CGBitmapEncodingRGBBytes              : return( "CGBitmapEncodingRGBBytes");
+   case CGBitmapEncodingFlipYRGBBytes         : return( "CGBitmapEncodingFlipYRGBBytes");
+   case CGBitmapEncodingRGBFloats             : return( "CGBitmapEncodingRGBFloats");
+   case CGBitmapEncodingFlipYRGBFloats        : return( "CGBitmapEncodingFlipYRGBFloats");
+   }
+   return( "???");
+}
+
 

@@ -223,5 +223,4 @@ static inline void   CGRectPartition3x3( CGRect frame,
    CGRectPartitionIntoRowsAndColumns( frame, space, 3, 3, (CGRect *) rects);
 }
 
-
 #endif

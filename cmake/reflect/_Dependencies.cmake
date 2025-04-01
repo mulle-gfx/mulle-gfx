@@ -17,34 +17,38 @@ endif()
 # Disable for this platform: `mulle-sourcetree mark mulle-core no-cmake-platform-${MULLE_UNAME}`
 # Disable for a sdk: `mulle-sourcetree mark mulle-core no-cmake-sdk-<name>`
 #
-if( NOT MULLE__CORE_LIBRARY)
-   find_library( MULLE__CORE_LIBRARY NAMES
-      ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
-      ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
-      mulle-core
-      NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
-   )
-   if( NOT MULLE__CORE_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+if( COLLECT_DEPENDENCY_LIBRARIES_AS_NAMES)
+   list( APPEND DEPENDENCY_LIBRARIES "mulle-core")
+else()
+   if( NOT MULLE__CORE_LIBRARY)
       find_library( MULLE__CORE_LIBRARY NAMES
          ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
          ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
          mulle-core
+         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
       )
-   endif()
-   message( STATUS "MULLE__CORE_LIBRARY is ${MULLE__CORE_LIBRARY}")
-   #
-   # The order looks ascending, but due to the way this file is read
-   # it ends up being descending, which is what we need.
-   #
-   if( MULLE__CORE_LIBRARY)
+      if( NOT MULLE__CORE_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+         find_library( MULLE__CORE_LIBRARY NAMES
+            ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+            ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
+            mulle-core
+         )
+      endif()
+      message( STATUS "MULLE__CORE_LIBRARY is ${MULLE__CORE_LIBRARY}")
       #
-      # Add MULLE__CORE_LIBRARY to DEPENDENCY_LIBRARIES list.
-      # Disable with: `mulle-sourcetree mark mulle-core no-cmake-add`
+      # The order looks ascending, but due to the way this file is read
+      # it ends up being descending, which is what we need.
       #
-      list( APPEND DEPENDENCY_LIBRARIES ${MULLE__CORE_LIBRARY})
-      # intentionally left blank
-   else()
-      # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
-      message( FATAL_ERROR "MULLE__CORE_LIBRARY was not found")
+      if( MULLE__CORE_LIBRARY)
+         #
+         # Add MULLE__CORE_LIBRARY to DEPENDENCY_LIBRARIES list.
+         # Disable with: `mulle-sourcetree mark mulle-core no-cmake-add`
+         #
+         list( APPEND DEPENDENCY_LIBRARIES ${MULLE__CORE_LIBRARY})
+         # intentionally left blank
+      else()
+         # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
+         message( SEND_ERROR "MULLE__CORE_LIBRARY was not found")
+      endif()
    endif()
 endif()

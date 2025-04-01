@@ -25,11 +25,17 @@
 
 #include "_mulle-bitmap-include.h"
 
+#ifndef MULLE__BITMAP_GLOBAL
+# define MULLE__BITMAP_GLOBAL  MULLE_C_GLOBAL
+#endif
+
 #ifndef MULLE__BITMAP_EXTERN_GLOBAL
 # define MULLE__BITMAP_EXTERN_GLOBAL  MULLE_C_EXTERN_GLOBAL
 #endif
 
 /* You can add some more include statements here */
+#include <mulle-c11/mulle-c11-endian.h>
+#include <mulle-c11/mulle-c11-integer.h>
 
 #endif
 

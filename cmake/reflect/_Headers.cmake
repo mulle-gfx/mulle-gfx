@@ -15,7 +15,7 @@ src
 src/generic
 src/mulle-bitmap
 src/mulle-fparray
-src/mulle-framebuffer
+src/mulle-frame
 src/mulle-geometry
 src/mulle-hexcolor
 src/mulle-layout
@@ -28,7 +28,7 @@ src/mulle-quadtree
 set( PRIVATE_GENERIC_HEADERS
 src/generic/include-private.h
 src/mulle-bitmap/include-private.h
-src/mulle-framebuffer/include-private.h
+src/mulle-frame/include-private.h
 src/mulle-geometry/include-private.h
 src/mulle-layout/include-private.h
 src/mulle-quadtree/include-private.h
@@ -39,7 +39,7 @@ src/mulle-quadtree/include-private.h
 #
 set( PRIVATE_HEADERS
 src/mulle-bitmap/_mulle-bitmap-include-private.h
-src/mulle-framebuffer/_mulle-framebuffer-include-private.h
+src/mulle-frame/_mulle-frame-include-private.h
 src/mulle-geometry/_mulle-geometry-include-private.h
 src/mulle-layout/_mulle-layout-include-private.h
 src/mulle-quadtree/_mulle-quadtree-include-private.h
@@ -52,7 +52,7 @@ set( PUBLIC_GENERIC_HEADERS
 src/generic/include.h
 src/mulle-bitmap/include.h
 src/mulle-fparray/include.h
-src/mulle-framebuffer/include.h
+src/mulle-frame/include.h
 src/mulle-geometry/include.h
 src/mulle-layout/include.h
 src/mulle-quadtree/include.h
@@ -62,8 +62,9 @@ src/mulle-quadtree/include.h
 # contents selected with patternfile ??-header--public-headers
 #
 set( PUBLIC_HEADERS
+src/mulle-bitmap/CGBitmap+BMP.h
+src/mulle-bitmap/CGBitmap+STBImage.h
 src/mulle-bitmap/CGBitmap.h
-src/mulle-bitmap/bmp-writer.h
 src/mulle-bitmap/mulle-bitmap.h
 src/mulle-bitmap/_mulle-bitmap-include.h
 src/mulle-bitmap/stb_image.h
@@ -73,12 +74,11 @@ src/mulle-fparray/mulle-floatarray.h
 src/mulle-fparray/mulle-fparray.h
 src/mulle-fparray/_mulle-fparray-include.h
 src/mulle-fparray/_mulle-fparray-provide.h
-src/mulle-framebuffer/CGBitmap+CGGeometry.h
-src/mulle-framebuffer/CGFramebuffer.h
-src/mulle-framebuffer/CGFrame.h
-src/mulle-framebuffer/mulle-framebuffer.h
-src/mulle-framebuffer/_mulle-framebuffer-include.h
-src/mulle-framebuffer/_mulle-framebuffer-provide.h
+src/mulle-frame/CGBitmap+CGGeometry.h
+src/mulle-frame/CGFrame.h
+src/mulle-frame/mulle-frame.h
+src/mulle-frame/_mulle-frame-include.h
+src/mulle-frame/_mulle-frame-provide.h
 src/mulle-geometry/CAAngle.h
 src/mulle-geometry/CACircle.h
 src/mulle-geometry/CADirection.h

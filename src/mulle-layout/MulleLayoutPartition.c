@@ -330,4 +330,3 @@ void CGRectDivide(CGRect rect, CGRect* slice, CGRect* remainder, CGFloat amount,
             abort();
     }
 }
-

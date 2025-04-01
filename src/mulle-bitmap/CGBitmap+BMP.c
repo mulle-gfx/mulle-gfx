@@ -1,4 +1,5 @@
-#include <stdio.h>
+#include "CGBitmap+BMP.h"
+
 #include <string.h>
 #include <stdlib.h>
 
@@ -193,14 +194,52 @@ int   bmp_grayscale_write_file( char *filename,
 }
 
 
+int   CGBitmapWriteToBMPFile( struct CGBitmap bitmap,
+                              char *filename)
+{
+   if( ! bitmap.bytes)
+   {
+      errno = EINVAL;
+      return( -1);
+   }
+
+   if( CGBitmapHasRGBABytesEncoding( bitmap))
+   {
+      return( bmp_rgba32_write_file( filename,
+                                     bitmap.bytes,
+                                     bitmap.info.size.width,
+                                     bitmap.info.size.height,
+                                     bitmap.info.stride));
+   }
+
+   if( CGBitmapHasMonochromeByteEncoding( bitmap))
+   {
+      return( bmp_grayscale_write_file( filename,
+                                        bitmap.bytes,
+                                        bitmap.info.size.width,
+                                        bitmap.info.size.height,
+                                        bitmap.info.stride));
+   }
+   errno = EINVAL;
+   return( -1);
+}
+
+
+
 // force symbol to stay ?
-int    mulle_rgba_dump( void *image,
-                        unsigned int width,         // in pixels
-                        unsigned int height)
+int   CGBitmapDump( struct CGBitmap bitmap)        // in pixels
 {
    static int   nr;
-   char         buf[ 32];
+   int          rval;
 
-   sprintf( buf, "dump-%04x.bmp", nr++ % 10000);
-   return( bmp_rgba32_write_file( buf, image, width, height, 4 * width));
+   mulle_buffer_do( buffer)
+   {
+      mulle_buffer_sprintf( buffer, "dump-%04x.bmp", nr++ % 10000);
+      rval = CGBitmapWriteToBMPFile( bitmap, mulle_buffer_get_string( buffer));
+   }
+   return( rval);
 }                       
+
+
+
+
