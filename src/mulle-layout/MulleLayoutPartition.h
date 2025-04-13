@@ -152,8 +152,8 @@ typedef uintptr_t   CGRectEdge;
  */
 MULLE__LAYOUT_GLOBAL
 void   CGRectDivide( CGRect rect,
-                     CGRect* slice, 
-                     CGRect* remainder, 
+                     CGRect *slice, 
+                     CGRect *remainder, 
                      CGFloat amount, 
                      CGRectEdge edge);
 

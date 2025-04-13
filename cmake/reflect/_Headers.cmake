@@ -11,15 +11,15 @@ endif()
 # contents are derived from the file locations
 
 set( INCLUDE_DIRS
-src
 src/generic
 src/mulle-bitmap
-src/mulle-fparray
 src/mulle-frame
 src/mulle-geometry
-src/mulle-hexcolor
 src/mulle-layout
 src/mulle-quadtree
+src/mulle-fparray
+src
+src/mulle-hexcolor
 )
 
 #
