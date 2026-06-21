@@ -36,13 +36,17 @@ uint32_t   mulle_gfx_get_version( void);
 
 
 #include <mulle-core/mulle-core.h>
+
+#include <mulle-hexcolor/mulle-hexcolor.h>
+#include <mulle-color/mulle-color.h>
+
 #include <mulle-bitmap/mulle-bitmap.h>
 #include <mulle-fparray/mulle-fparray.h>
 #include <mulle-frame/mulle-frame.h>
 #include <mulle-geometry/mulle-geometry.h>
-#include <mulle-hexcolor/mulle-hexcolor.h>
 #include <mulle-quadtree/mulle-quadtree.h>
 #include <mulle-layout/mulle-layout.h>
+#include <mulle-path/mulle-path.h>
 
 /*
  * The versioncheck header can be generated with

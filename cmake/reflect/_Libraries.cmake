@@ -39,7 +39,42 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
             # intentionally left blank
          else()
             # Disable with: `mulle-sourcetree mark math no-require-link`
-            message( SEND_ERROR "MATH_LIBRARY was not found")
+            message( SEND_ERROR "MATH_LIBRARY was not found in m")
+         endif()
+      endif()
+   endif()
+endif()
+
+
+#
+# Generated from sourcetree: 569436B9-71D3-4DC6-A72C-88957B7185F7;z;no-all-load,no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-windows,no-share,no-update;
+# Disable with : `mulle-sourcetree mark z `
+# Disable for this platform: `mulle-sourcetree mark z no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark z no-cmake-sdk-<name>`
+#
+if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
+   if( COLLECT_OS_SPECIFIC_LIBRARIES_AS_NAMES)
+      list( APPEND OS_SPECIFIC_LIBRARIES "z")
+   else()
+      if( NOT Z_LIBRARY)
+         find_library( Z_LIBRARY NAMES
+            z
+         )
+         message( STATUS "Z_LIBRARY is ${Z_LIBRARY}")
+         #
+         # The order looks ascending, but due to the way this file is read
+         # it ends up being descending, which is what we need.
+         #
+         if( Z_LIBRARY)
+            #
+            # Add Z_LIBRARY to OS_SPECIFIC_LIBRARIES list.
+            # Disable with: `mulle-sourcetree mark z no-cmake-add`
+            #
+            list( APPEND OS_SPECIFIC_LIBRARIES ${Z_LIBRARY})
+            # intentionally left blank
+         else()
+            # Disable with: `mulle-sourcetree mark z no-require-link`
+            message( SEND_ERROR "Z_LIBRARY was not found in z")
          endif()
       endif()
    endif()

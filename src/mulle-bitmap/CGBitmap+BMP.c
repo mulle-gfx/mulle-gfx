@@ -3,6 +3,13 @@
 #include <string.h>
 #include <stdlib.h>
 
+#ifdef _WIN32
+static inline int putc_unlocked( int c, FILE *fp)
+{
+   return( putc( c, fp));
+}
+#endif
+
 //
 // stolen from https://stackoverflow.com/questions/2654480/writing-bmp-image-in-pure-c-c-without-other-libraries#2654860
 // and pretty much completely rewritten
@@ -239,7 +246,4 @@ int   CGBitmapDump( struct CGBitmap bitmap)        // in pixels
    }
    return( rval);
 }                       
-
-
-
 

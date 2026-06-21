@@ -6,12 +6,10 @@
 # A convenient way to add a new source file is:
 #    mulle-sde add src/foo.c
 #
-cmake_minimum_required( VERSION 3.13)
+cmake_minimum_required( VERSION 3.15...99.99)
 
 project( mulle-gfx VERSION 0.7.56 LANGUAGES C)
 
-
-set( MULLE_PROJECT_TYPE "Library")
 
 ### mulle-sde environment
 
@@ -42,108 +40,67 @@ if( NOT CACHE{SUB_PROJECT_NAMES})
 endif()
 
 
-if( "${MULLE_PROJECT_TYPE}" STREQUAL "Executable")
 
-   ### Executable
-
-   include( Dependencies)
-   include( Executable)
-
-   # use EXECUTABLE_COMPILE_TARGET for compiler options
-   target_compile_definitions( "${EXECUTABLE_COMPILE_TARGET}" PUBLIC)
-   target_compile_options( "${EXECUTABLE_COMPILE_TARGET}" PUBLIC)
-   # use EXECUTABLE_LINK_TARGET for linker options
-   if( LINK_PHASE)
-      target_link_options( "${EXECUTABLE_LINK_TARGET}" PUBLIC)
-   endif()
-
-   include( InstallExecutable)
-
-   # only for Executable
-   include( Motd OPTIONAL)
-
-
-elseif( "${MULLE_PROJECT_TYPE}" STREQUAL "Framework")
-
-   ### Framework
-
-   if( LINK_PHASE)
-      include( Dependencies)
-   endif()
-
-   include( Framework)
-   include( InstallFramework)
-
-elseif( "${MULLE_PROJECT_TYPE}" STREQUAL "Library")
-
-   ### Library
-
-   if( HEADER_PHASE)
-      #
-      # need to install like the embedded subprojects would
-      #
-      unset( REMAINING_HEADER)
-      foreach( TMP_HEADER ${PROJECT_INSTALLABLE_HEADERS})
-         get_filename_component( TMP_PROJECT_NAME "${TMP_HEADER}" DIRECTORY)
-         get_filename_component( TMP_PROJECT_NAME "${TMP_PROJECT_NAME}" NAME)
-         list( FIND SUB_PROJECT_NAMES "${TMP_PROJECT_NAME}" TMP_INDEX)
-         # can't stay as a symlink, otherwise symlinks get installed which
-         # fail, as they are relative
-         file( REAL_PATH "${TMP_HEADER}" TMP_HEADER)
-         if( NOT( "${TMP_INDEX}" EQUAL -1))
-            install( FILES ${TMP_HEADER} DESTINATION "include/${TMP_PROJECT_NAME}")
-            message( STATUS "Install ${TMP_HEADER} into include/${TMP_PROJECT_NAME}")
-         else()
-            list( APPEND REMAINING_HEADER "${TMP_HEADER}")
-         endif()
-      endforeach()
-
-      #
-      # special treatment for stb-image.h and stb_image_resize2.h
-      # stb-image.h is exposed for nanovg, so do the same for the resize
-      # header as well...
-      #
-      # TODO: maybe needs own library ? :)
-      #
-      list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image.h")
-      list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image_resize2.h")
-      install( FILES "src/mulle-bitmap/stb_image.h" DESTINATION "include")
-      install( FILES "src/mulle-bitmap/stb_image_resize2.h" DESTINATION "include")
-
-      install( FILES ${REMAINING_HEADER} DESTINATION "include/${PROJECT_NAME}")
-      install( FILES ${INSTALL_CMAKE_INCLUDES} DESTINATION "include/${PROJECT_NAME}/cmake")
-
-      # short cut out
-      if( NOT COMPILE_PHASE AND NOT LINK_PHASE)
-         return()
+if( HEADER_PHASE)
+   #
+   # need to install like the embedded subprojects would
+   #
+   unset( REMAINING_HEADER)
+   foreach( TMP_HEADER ${INSTALL_PUBLIC_HEADERS})
+      get_filename_component( TMP_PROJECT_NAME "${TMP_HEADER}" DIRECTORY)
+      get_filename_component( TMP_PROJECT_NAME "${TMP_PROJECT_NAME}" NAME)
+      list( FIND SUB_PROJECT_NAMES "${TMP_PROJECT_NAME}" TMP_INDEX)
+      # can't stay as a symlink, otherwise symlinks get installed which
+      # fail, as they are relative
+      file( REAL_PATH "${TMP_HEADER}" TMP_HEADER)
+      if( NOT( "${TMP_INDEX}" EQUAL -1))
+         install( FILES ${TMP_HEADER} DESTINATION "include/${TMP_PROJECT_NAME}")
+         message( STATUS "Install ${TMP_HEADER} into include/${TMP_PROJECT_NAME}")
+      else()
+         list( APPEND REMAINING_HEADER "${TMP_HEADER}")
       endif()
+   endforeach()
+
+   #
+   # special treatment for stb-image.h and stb_image_resize2.h
+   # stb-image.h is exposed for nanovg, so do the same for the resize
+   # header as well...
+   #
+   # TODO: maybe needs own library ? :)
+   #
+   list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image.h")
+   list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image_resize2.h")
+   install( FILES "src/mulle-bitmap/stb_image.h" DESTINATION "include")
+   install( FILES "src/mulle-bitmap/stb_image_resize2.h" DESTINATION "include")
+
+   install( FILES ${REMAINING_HEADER} DESTINATION "include/${PROJECT_NAME}")
+   install( FILES ${INSTALL_CMAKE_INCLUDES} DESTINATION "include/${PROJECT_NAME}/cmake")
+
+   # short cut out
+   if( NOT COMPILE_PHASE AND NOT LINK_PHASE)
+      return()
    endif()
+endif()
 
-   if( LINK_PHASE)
-      include( Dependencies OPTIONAL)
-   endif()
+if( LINK_PHASE)
+   include( Dependencies OPTIONAL)
+endif()
 
-   include( Library)
+include( Library)
 
-   # use LIBRARY_COMPILE_TARGET for compiler options
-   target_compile_definitions( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
-   target_compile_options( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
-   # use LIBRARY_LINK_TARGET for linker options
-   if( LINK_PHASE)
-      target_link_options( "${LIBRARY_LINK_TARGET}" PUBLIC)
-   endif()
+# use LIBRARY_COMPILE_TARGET for compiler options
+target_compile_definitions( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
+target_compile_options( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
+# use LIBRARY_LINK_TARGET for linker options
+if( LINK_PHASE)
+   target_link_options( "${LIBRARY_LINK_TARGET}" PUBLIC)
+endif()
 
-   include( InstallLibrary)
+include( InstallLibrary)
 
-   if( LINK_PHASE)
-      include( InstallCMakeInclude)
-      include( InstallCMakePackage)
-   endif()
-
-else()
-
-   message( ERROR "Unknown project type \"${MULLE_PROJECT_TYPE}\"")
-
+if( LINK_PHASE)
+   include( InstallCMakeInclude)
+   include( InstallCMakePackage)
 endif()
 
 include( FinalOutput OPTIONAL)

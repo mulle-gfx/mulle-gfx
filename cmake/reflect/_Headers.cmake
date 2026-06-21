@@ -17,9 +17,11 @@ src/mulle-frame
 src/mulle-geometry
 src/mulle-layout
 src/mulle-quadtree
+src/mulle-path
+src/mulle-color
 src/mulle-fparray
-src
 src/mulle-hexcolor
+src
 )
 
 #
@@ -42,6 +44,7 @@ src/mulle-bitmap/_mulle-bitmap-include-private.h
 src/mulle-frame/_mulle-frame-include-private.h
 src/mulle-geometry/_mulle-geometry-include-private.h
 src/mulle-layout/_mulle-layout-include-private.h
+src/mulle-path/_mulle-path-include-private.h
 src/mulle-quadtree/_mulle-quadtree-include-private.h
 )
 
@@ -51,10 +54,13 @@ src/mulle-quadtree/_mulle-quadtree-include-private.h
 set( PUBLIC_GENERIC_HEADERS
 src/generic/include.h
 src/mulle-bitmap/include.h
+src/mulle-color/include.h
 src/mulle-fparray/include.h
 src/mulle-frame/include.h
 src/mulle-geometry/include.h
+src/mulle-hexcolor/include.h
 src/mulle-layout/include.h
+src/mulle-path/include.h
 src/mulle-quadtree/include.h
 )
 
@@ -69,6 +75,12 @@ src/mulle-bitmap/mulle-bitmap.h
 src/mulle-bitmap/_mulle-bitmap-include.h
 src/mulle-bitmap/stb_image.h
 src/mulle-bitmap/stb_image_resize2.h
+src/mulle-bitmap/stb_image_write.h
+src/mulle-color/CGColorConstants.h
+src/mulle-color/CGColorDiff.h
+src/mulle-color/CGColorNames.h
+src/mulle-color/CGColor.h
+src/mulle-color/mulle-color.h
 src/mulle-fparray/mulle--floatarray.h
 src/mulle-fparray/mulle-floatarray.h
 src/mulle-fparray/mulle-fparray.h
@@ -81,10 +93,11 @@ src/mulle-frame/_mulle-frame-include.h
 src/mulle-frame/_mulle-frame-provide.h
 src/mulle-geometry/CAAngle.h
 src/mulle-geometry/CACircle.h
+src/mulle-geometry/CACubic.h
 src/mulle-geometry/CADirection.h
 src/mulle-geometry/CAPolarPoint.h
+src/mulle-geometry/CAPose.h
 src/mulle-geometry/CAQuadratic.h
-src/mulle-geometry/CARotation.h
 src/mulle-geometry/CGAffineTransform.h
 src/mulle-geometry/CGBase.h
 src/mulle-geometry/CGGeometry.h
@@ -106,6 +119,11 @@ src/mulle-layout/MulleLayout.h
 src/mulle-layout/mulle-layout.h
 src/mulle-layout/_mulle-layout-include.h
 src/mulle-layout/_mulle-layout-provide.h
+src/mulle-path/CGPath.h
+src/mulle-path/CGPoint+Distance.h
+src/mulle-path/CGPoint+WindingNumber.h
+src/mulle-path/mulle-path.h
+src/mulle-path/_mulle-path-include.h
 src/mulle-quadtree/mulle-quadtree.h
 src/mulle-quadtree/_mulle-quadtree-include.h
 src/mulle-quadtree/_mulle-quadtree-include-public.h

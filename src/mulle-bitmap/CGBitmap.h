@@ -9,8 +9,6 @@
 #include <string.h>
 
 
-
-
 //
 // these definitions are for "framebuffer" bitmaps
 // for algorithms its often easier to have point and width as signed
@@ -357,6 +355,7 @@ static inline int   CGBitmapEncodingCompareColorQuality( CGBitmapEncoding a, CGB
 
 
 // this is a a mulle addition
+// it does not record the size of a pixel though like 1/72.0
 struct CGBitmapInfo
 {
    struct CGPixelSize    size;
@@ -455,6 +454,7 @@ static inline CGBitmapEncoding
 }
 
 
+MULLE__BITMAP_GLOBAL
 char   *CGBitmapEncodingUTF8String( CGBitmapEncoding encoding);
 
 //
@@ -800,6 +800,7 @@ static inline int
 // Otherwise the returned image will always have freshly allocated bytes(!)
 // So better ask if CGBitmapNeedsConversion before calling CGBitmapConvert.
 //
+MULLE__BITMAP_GLOBAL
 struct CGBitmap    CGBitmapConvert( struct CGBitmap image,
                                     struct CGBitmapInfo dstInfo,
                                     struct mulle_allocator *allocator);
@@ -819,10 +820,8 @@ int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
                                            struct CGPixelPoint point,
                                            float rgba[ 4]);
 
+MULLE__BITMAP_GLOBAL
 void   CGBitmapColorAverage1x1AtPoint( struct CGBitmap bitmap, float x, float y, float rgba[ 4]);
 
-
-MULLE__BITMAP_EXTERN_GLOBAL
-struct mulle_allocator   mulle_stbir_allocator;
 
 #endif

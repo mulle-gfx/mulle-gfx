@@ -14,9 +14,12 @@
 // let cmake do this... BUT! then also set these flags in mulle-gfx
 //
 
-#ifndef NO_STB_IMAGE_IMPLEMENTATION
-# define STB_IMAGE_IMPLEMENTATION
+
+// Define STBIDEF to use proper DLL export/import on Windows
+#ifndef STBIDEF
+# define STBIDEF MULLE__BITMAP_GLOBAL
 #endif
+
 // we don't want <math.h> here for now, so don't do those until i need them
 #define STBI_NO_LINEAR
 #define STBI_NO_HDR
@@ -27,8 +30,51 @@
 #define STBI_NO_PSD
 #define STBI_NO_PIC
 #define STBI_NO_PNM
+
 // #define STBI_NO_BMP   // have own BMP writer, but no reader
-#include <stb_image.h>
+
+#ifdef __has_include
+# if __has_include( <zlib.h>)
+#  include <zlib.h>
+#  define STBIW_ZLIB_COMPRESS compress_for_stbiw
+
+static unsigned char  *compress_for_stbiw( unsigned char *data,
+                                           int data_len,
+                                           int *out_len,
+                                           int quality)
+{
+   uLongf          bufSize = compressBound( data_len);
+   unsigned char   *buf    = malloc( bufSize);
+
+   if( buf == NULL)
+      return( buf);
+
+   if( compress2( buf, &bufSize, data, data_len, quality) != Z_OK)
+   {
+      free( buf);
+      return( NULL);
+   }
+   *out_len = bufSize;
+   return( buf);
+}
+# endif
+#endif
+
+#ifndef MULLE_BITMAP_NO_STB_IMAGE_IMPLEMENTATION
+# define STB_IMAGE_IMPLEMENTATION
+#endif
+#include "stb_image.h"
+
+#ifndef MULLE_BITMAP_NO_STB_IMAGE_WRITE_IMPLEMENTATION
+# define STB_IMAGE_WRITE_IMPLEMENTATION
+#endif
+#include "stb_image_write.h"
+
+#ifndef MULLE_BITMAP_NO_STB_IMAGE_RESIZE_IMPLEMENTATION
+# define STB_IMAGE_RESIZE_IMPLEMENTATION
+#endif
+#include "stb_image_resize2.h"
+
 
 
 static void   stb_image_allocator_free( void *block, struct mulle_allocator *allocator)
@@ -38,6 +84,7 @@ static void   stb_image_allocator_free( void *block, struct mulle_allocator *all
 
 
 // the stb_image allocator is just there for freeing
+MULLE__BITMAP_GLOBAL_VAR
 struct mulle_allocator   mulle_stb_allocator =
 {
    .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
@@ -129,3 +176,128 @@ void   CGBitmapInitWithFileBytes( struct CGBitmap *bitmap,
 fail:
    memset( bitmap, 0, sizeof( *bitmap));
 }
+
+
+
+// Write CGBitmap to PNG file. Returns 0 on success, -1 on failure.
+int   CGBitmapWriteToPNGFile( struct CGBitmap bitmap, char *filename)
+{
+   if( ! bitmap.bytes || ! filename || ! CGBitmapHasRGBABytesEncoding( bitmap))
+   {
+      errno = EINVAL;
+      return( -1);
+   }
+   return( stbi_write_png( filename,
+                           bitmap.info.size.width,
+                           bitmap.info.size.height,
+                           4,
+                           bitmap.bytes,
+                           bitmap.info.stride ? bitmap.info.stride
+                                             : bitmap.info.size.width * 4) ? 0 : -1);
+}
+
+
+// Write CGBitmap to JPG file. quality 1-100. Returns 0 on success, -1 on failure.
+int   CGBitmapWriteToJPGFile( struct CGBitmap bitmap, char *filename, int quality)
+{
+   if( ! bitmap.bytes || ! filename || ! CGBitmapHasRGBABytesEncoding( bitmap))
+   {
+      errno = EINVAL;
+      return( -1);
+   }
+   return( stbi_write_jpg( filename,
+                           bitmap.info.size.width,
+                           bitmap.info.size.height,
+                           4,
+                           bitmap.bytes,
+                           quality) ? 0 : -1);
+}
+
+
+#ifndef MULLE_BITMAP_NO_STB_IMAGE_RESIZE
+
+static inline stbir_pixel_layout   CGBitmapEncodingGetSTBPixelLayout( CGBitmapEncoding encoding)
+{
+   switch( CGBitmapEncodingGetNumberOfColorComponents( encoding))
+   {
+   case CGBitmapEncodingMonochromeFloats :
+   case CGBitmapEncodingMonochromeBytes :
+      return( STBIR_1CHANNEL);
+
+   case CGBitmapEncodingRGBBytes :
+   case CGBitmapEncodingRGBFloats :
+      return( STBIR_RGB);
+
+   case CGBitmapEncodingRGBAFloats :
+   case CGBitmapEncodingRGBABytes :
+      return( STBIR_RGBA);
+
+   default :
+      return( 0);
+   }
+}
+
+
+static inline stbir_datatype   CGBitmapEncodingGetSTBDatatype( CGBitmapEncoding encoding)
+{
+   if( CGBitmapEncodingIsFP( encoding))
+      return( STBIR_TYPE_FLOAT);
+   return( STBIR_TYPE_UINT8);
+}
+
+
+int  _CGBitmapConvertSTB( struct CGBitmap dstImage, struct CGBitmap srcImage)
+{
+   STBIR_RESIZE   resize;
+
+   stbir_resize_init( &resize,
+                      srcImage.bytes,
+                      srcImage.info.size.width,
+                      srcImage.info.size.height,
+                      srcImage.info.stride,
+                      dstImage.bytes,
+                      dstImage.info.size.width,
+                      dstImage.info.size.height,
+                      dstImage.info.stride,
+                      STBIR_RGBA,        // default, changed below
+                      STBIR_TYPE_UINT8); // default, changed below
+
+   // MEMO: we could also do "blits" of parts of the bitmap with stb...
+   stbir_set_datatypes( &resize,
+                        CGBitmapEncodingGetSTBDatatype( srcImage.info.encoding),
+                        CGBitmapEncodingGetSTBDatatype( dstImage.info.encoding));
+   stbir_set_pixel_layouts( &resize,
+                            CGBitmapEncodingGetSTBPixelLayout( srcImage.info.encoding),
+                            CGBitmapEncodingGetSTBPixelLayout( dstImage.info.encoding));
+
+   return( stbir_resize_extended( &resize));
+}
+
+#endif
+
+
+
+#ifndef STBIR_MALLOC
+# include <stdlib.h>
+# define STBIR_MALLOC(size,user_data) ((void)(user_data), malloc(size))
+# define STBIR_FREE(ptr,user_data)    ((void)(user_data), free(ptr))
+#endif
+
+
+static void   stbir_image_allocator_free( void *block, struct mulle_allocator *allocator)
+{
+   STBIR_FREE( block, 0);
+}
+
+
+// the stbi_image allocator is just there for freeing resized image data
+MULLE__BITMAP_GLOBAL_VAR
+struct mulle_allocator   mulle_stbir_allocator =
+{
+   .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
+   .realloc = (void *(*)( void *, size_t, struct mulle_allocator *)) abort,
+   .free    = stbir_image_allocator_free,
+   .fail    = mulle_allocation_fail
+};
+
+

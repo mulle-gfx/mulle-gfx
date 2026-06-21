@@ -1,9 +1,5 @@
-/*
- * template: project-oneshot/all/PROJECT_SOURCE_DIR/include.h
- * vendor/extension: mulle-sde/c
- */
-#ifndef mulle_quadtree_include_h__
-#define mulle_quadtree_include_h__
+#ifndef mulle__quadtree_include_h__
+#define mulle__quadtree_include_h__
 
 /* DO:    #include this files in public headers.
 
@@ -28,11 +24,35 @@
  */
 
 #include "_mulle-quadtree-include.h"
-#ifndef MULLE__QUADTREE_EXTERN_GLOBAL
-# define MULLE__QUADTREE_EXTERN_GLOBAL MULLE_C_EXTERN_GLOBAL
+
+// this is for WIN32: specify global non-inlined functions and variables
+// like this (can not be declared inside functions!)
+//
+// .h:
+// #include "include.h"
+// MULLE__QUADTREE_GLOBAL char *   aGlobalString;
+// MULLE__QUADTREE_GLOBAL void     aGlobalFunction( void);
+//
+// .c:
+// #include "include-private.h"
+// MULLE__QUADTREE_GLOBAL_VAR
+// char *  aGlobalString = "VfL Bochum 1848";
+// MULLE__QUADTREE_GLOBAL
+// void   aGlobalFunction( void) {}
+//
+#ifndef MULLE__QUADTREE_GLOBAL
+# if defined( MULLE__QUADTREE_BUILD) || defined( MULLE__GFX_BUILD)
+#  define MULLE__QUADTREE_GLOBAL       MULLE_C_GLOBAL
+#  define MULLE__QUADTREE_GLOBAL_VAR   MULLE_C_GLOBAL
+# else
+#  if defined( MULLE__QUADTREE_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE__QUADTREE_INCLUDE_STATIC))
+#   define MULLE__QUADTREE_GLOBAL      MULLE_C_GLOBAL
+#  else
+#   define MULLE__QUADTREE_GLOBAL      extern
+#  endif
+# endif
+# define MULLE__QUADTREE_GLOBAL_VAR    MULLE_C_GLOBAL
 #endif
-
-
 /* You can add some more include statements here */
 
 #endif

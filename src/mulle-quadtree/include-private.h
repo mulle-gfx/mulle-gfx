@@ -1,9 +1,5 @@
-/*
- * template: project-oneshot/all/PROJECT_SOURCE_DIR/include-private.h
- * vendor/extension: mulle-sde/c
- */
-#ifndef mulle_quadtree_include_private_h__
-#define mulle_quadtree_include_private_h__
+#ifndef mulle__quadtree_include_private_h__
+#define mulle__quadtree_include_private_h__
 
 
 /* DO:    #include this files in sources

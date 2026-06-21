@@ -1,35 +1,8 @@
 #include "CGBitmap.h"
 
+#include "CGBitmap+STBImage.h"
+
 #include <math.h>
-
-
-//
-//
-//
-#ifndef NO_STB_IMAGE_RESIZE
-# ifndef NO_STB_IMAGE_RESIZE_IMPLEMENTATION
-#  define STB_IMAGE_RESIZE_IMPLEMENTATION
-# endif
-
-# include <stb_image_resize2.h>
-#endif
-
-
-static void   stbir_image_allocator_free( void *block, struct mulle_allocator *allocator)
-{
-   STBIR_FREE( block, 0);
-}
-
-
-// the stbi_image allocator is just there for freeing resized image data
-struct mulle_allocator   mulle_stbir_allocator =
-{
-   .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
-   .realloc = (void *(*)( void *, size_t, struct mulle_allocator *)) abort,
-   .free    = stbir_image_allocator_free,
-   .fail    = mulle_allocation_fail
-};
-
 
 
 
@@ -413,67 +386,6 @@ static void  _CGBitmapConvert( struct CGBitmap dstImage,
 }
 
 
-#ifndef NO_STB_IMAGE_RESIZE
-
-static inline stbir_pixel_layout   CGBitmapEncodingGetSTBPixelLayout( CGBitmapEncoding encoding)
-{
-   switch( CGBitmapEncodingGetNumberOfColorComponents( encoding))
-   {
-   case CGBitmapEncodingMonochromeFloats :
-   case CGBitmapEncodingMonochromeBytes :
-      return( STBIR_1CHANNEL);
-
-   case CGBitmapEncodingRGBBytes :
-   case CGBitmapEncodingRGBFloats :
-      return( STBIR_RGB);
-
-   case CGBitmapEncodingRGBAFloats :
-   case CGBitmapEncodingRGBABytes :
-      return( STBIR_RGBA);
-
-   default :
-      return( 0);
-   }
-}
-
-
-static inline stbir_datatype   CGBitmapEncodingGetSTBDatatype( CGBitmapEncoding encoding)
-{
-   if( CGBitmapEncodingIsFP( encoding))
-      return( STBIR_TYPE_FLOAT);
-   return( STBIR_TYPE_UINT8);
-}
-
-
-static int  _CGBitmapConvertSTB( struct CGBitmap dstImage, struct CGBitmap srcImage)
-{
-   STBIR_RESIZE   resize;
-
-   stbir_resize_init( &resize,
-                      srcImage.bytes,
-                      srcImage.info.size.width,
-                      srcImage.info.size.height,
-                      srcImage.info.stride,
-                      dstImage.bytes,
-                      dstImage.info.size.width,
-                      dstImage.info.size.height,
-                      dstImage.info.stride,
-                      STBIR_RGBA,        // default, changed below
-                      STBIR_TYPE_UINT8); // default, changed below
-
-   // MEMO: we could also do "blits" of parts of the bitmap with stb...
-   stbir_set_datatypes( &resize,
-                        CGBitmapEncodingGetSTBDatatype( srcImage.info.encoding),
-                        CGBitmapEncodingGetSTBDatatype( dstImage.info.encoding));
-   stbir_set_pixel_layouts( &resize,
-                            CGBitmapEncodingGetSTBPixelLayout( srcImage.info.encoding),
-                            CGBitmapEncodingGetSTBPixelLayout( dstImage.info.encoding));
-
-   return( stbir_resize_extended( &resize));
-}
-
-#endif
-
 
 
 // not "fast", but fairly small. Generally one does not use this routine
@@ -547,7 +459,7 @@ struct CGBitmap   CGBitmapConvert( struct CGBitmap srcImage,
    //       first do the grayscale conversion (lame code) then the geometry
    //       change (STB code)
    //
-#ifndef NO_STB_IMAGE_RESIZE
+#ifndef MULLE_BITMAP_NO_STB_IMAGE_RESIZE
    if( _CGBitmapConvertSTB( dstImage, srcImage) == 0)
       return( dstImage);
 #endif

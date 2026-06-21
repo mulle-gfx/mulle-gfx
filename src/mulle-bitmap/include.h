@@ -26,12 +26,19 @@
 #include "_mulle-bitmap-include.h"
 
 #ifndef MULLE__BITMAP_GLOBAL
-# define MULLE__BITMAP_GLOBAL  MULLE_C_GLOBAL
+# if defined( MULLE__BITMAP_BUILD) || defined( MULLE__GFX_BUILD)
+#  define MULLE__BITMAP_GLOBAL  MULLE_C_GLOBAL
+#  define MULLE__BITMAP_GLOBAL_VAR  MULLE_C_GLOBAL_VAR
+# else
+#  if defined( MULLE__BITMAP_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE__BITMAP_INCLUDE_STATIC))
+#   define MULLE__BITMAP_GLOBAL  MULLE_C_EXTERN_GLOBAL
+#  else
+#   define MULLE__BITMAP_GLOBAL  extern
+#  endif
+#  define MULLE__BITMAP_GLOBAL_VAR
+# endif
 #endif
 
-#ifndef MULLE__BITMAP_EXTERN_GLOBAL
-# define MULLE__BITMAP_EXTERN_GLOBAL  MULLE_C_EXTERN_GLOBAL
-#endif
 
 /* You can add some more include statements here */
 #include <mulle-c11/mulle-c11-endian.h>

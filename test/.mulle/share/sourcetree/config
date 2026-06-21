@@ -1,1 +1,1 @@
-mulle-gfx;${MULLE__GFX_NODETYPE:-tar};;59326DF9-6609-4E3F-B74D-51E621D0A21D;${MULLE__GFX_URL:-https://github.com/mulle-kybernetik-tv/mulle-gfx/archive/${MULLE_TAG}.tar.gz};${MULLE__GFX_BRANCH};${MULLE__GFX_TAG:-latest};;
+mulle-gfx;${MULLE__GFX_NODETYPE:-tar};;6B23A76B-A100-462B-B497-C42546D268A4;${MULLE__GFX_URL:-https://github.com/nat/mulle-gfx/archive/${MULLE_TAG}.tar.gz};${MULLE__GFX_BRANCH};${MULLE__GFX_TAG:-latest};;

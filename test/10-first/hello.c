@@ -7,6 +7,6 @@
 
 int   main( int argc, char *argv[])
 {
-   printf( "%s\n", "VfL Bochum 1848");
+   mulle_printf( "%s\n", "VfL Bochum 1848");
    return( 0);
 }

@@ -6,7 +6,7 @@ Add another constituent to the amalgamation with:
 mulle-sde dependency add --amalgamated \
                          --fetchoptions "clibmode=copy" \
                          --address src/mulle-hexcolor \
-                         clib:mulle-c/mulle-hexcolor
+                         clib:mulle-gfx/mulle-hexcolor
 ```
 
 Then edit `mulle-gfx.h` and add the envelope header to the others.
