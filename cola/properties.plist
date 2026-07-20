@@ -3,11 +3,13 @@
    {
       description="";
       domain="github";
+      language="c";
+      dialect="c";
       name="mulle-gfx";
       user="mulle-gfx";
       repo="mulle-gfx";
       homepage="https://github.com/mulle-gfx/mulle-gfx";
-      license="BSD-3-LICENSE";
+      license="UNLICENSED";
    };
    dependencies =
    (
@@ -18,6 +20,13 @@
          repo="mulle-core";
          url="https://github.com/mulle-core/mulle-core";
          user="mulle-core";
+      },
+      {
+         domain="github";
+         name="zlib";
+         repo="zlib";
+         url="https://github.com/madler/zlib";
+         user="madler";
       }
    );
    amalgamated =
@@ -31,11 +40,11 @@
          user="mulle-gfx";
       },
       {
-         description="💺 mulle-framebuffer combines mulle-geometry with mulle-bitmap";
+         description="💺 mulle-frame combines mulle-geometry with mulle-bitmap";
          domain="clib";
-         name="src/mulle-framebuffer";
-         repo="mulle-framebuffer";
-         url="https://github.com/mulle-gfx/mulle-framebuffer";
+         name="src/mulle-frame";
+         repo="mulle-frame";
+         url="https://github.com/mulle-gfx/mulle-frame";
          user="mulle-gfx";
       },
       {
@@ -68,6 +77,30 @@
          name="src/mulle-fparray";
          repo="mulle-fparray";
          url="https://github.com/mulle-gfx/mulle-fparray";
+         user="mulle-gfx";
+      },
+      {
+         description="🌈 mulle-hexcolor converts between color models";
+         domain="clib";
+         name="src/mulle-hexcolor";
+         repo="mulle-hexcolor";
+         url="https://github.com/mulle-c/mulle-hexcolor";
+         user="mulle-c";
+      },
+      {
+         description="🌀 mulle-path provides arbitrary vector paths";
+         domain="clib";
+         name="src/mulle-path";
+         repo="mulle-path@*";
+         url="https://github.com/mulle-gfx/mulle-path@*";
+         user="mulle-gfx";
+      },
+      {
+         description="🌈 mulle-color converts between color models";
+         domain="clib";
+         name="src/mulle-color";
+         repo="mulle-color@*";
+         url="https://github.com/mulle-gfx/mulle-color@*";
          user="mulle-gfx";
       }
    );

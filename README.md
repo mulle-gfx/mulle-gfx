@@ -14,9 +14,9 @@ The advantages of using **mulle-gfx** are:
 
 
 
-| Release Version                                       | Release Notes
-|-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-gfx.svg?branch=release) [![Build Status](https://github.com/mulle-gfx/mulle-gfx/workflows/CI/badge.svg?branch=release)](//github.com/mulle-gfx/mulle-gfx/actions) | [RELEASENOTES](RELEASENOTES.md) |
+| Release Version                                       | Release Notes  | AI Documentation
+|-------------------------------------------------------|----------------|---------------
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-gfx.svg) [![Build Status](https://github.com/mulle-gfx/mulle-gfx/workflows/CI/badge.svg)](//github.com/mulle-gfx/mulle-gfx/actions) | [RELEASENOTES](RELEASENOTES.md) | [DeepWiki for mulle-gfx](https://deepwiki.com/mulle-gfx/mulle-gfx)
 
 
 
@@ -37,7 +37,7 @@ Add another constituent to the amalgamation with:
 mulle-sde dependency add --amalgamated \
                          --fetchoptions "clibmode=copy" \
                          --address src/mulle-hexcolor \
-                         clib:mulle-c/mulle-hexcolor
+                         clib:mulle-gfx/mulle-hexcolor
 ```
 
 Then edit `mulle-gfx.h` and add the envelope header to the others.
@@ -47,11 +47,14 @@ Then edit `mulle-gfx.h` and add the envelope header to the others.
 
 | Constituent                                  | Description
 |----------------------------------------------|-----------------------
+| [mulle-hexcolor](https://github.com/mulle-c/mulle-hexcolor) | 🌈 mulle-hexcolor converts between color models
 | [mulle-bitmap](https://github.com/mulle-gfx/mulle-bitmap) | 👾 mulle-bitmap describes and handles... bitmaps
+| [mulle-color](https://github.com/mulle-gfx/mulle-color) | 🌈 mulle-color converts between color models
 | [mulle-fparray](https://github.com/mulle-gfx/mulle-fparray) | 🛸 mulle-fparray does something
-| [mulle-framebuffer](https://github.com/mulle-gfx/mulle-framebuffer) | 💺 mulle-framebuffer combines mulle-geometry with mulle-bitmap
+| [mulle-frame](https://github.com/mulle-gfx/mulle-frame) | 💺 mulle-frame combines mulle-geometry with mulle-bitmap
 | [mulle-geometry](https://github.com/mulle-gfx/mulle-geometry) | 🔭 Basic geometric types
 | [mulle-layout](https://github.com/mulle-gfx/mulle-layout) | 📏 Rectangle geometry and manual layouting
+| [mulle-path](https://github.com/mulle-gfx/mulle-path) | 🌀 mulle-path provides arbitrary vector paths
 | [mulle-quadtree](https://github.com/mulle-gfx/mulle-quadtree) | 🌴 mulle-quadtree for tracking rectangles
 
 

@@ -60,3 +60,5 @@ coverage*.html
 *.gcno
 *.test.*
 *.tmp.*
+.roam
+.idea

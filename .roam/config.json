@@ -1,0 +1,8 @@
+{
+  "c-dialect": "mulle-objc",
+  "exclude": [
+    "test/**",
+    "tests/**",
+    "demo/**"
+  ]
+}
