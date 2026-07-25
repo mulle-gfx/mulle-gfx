@@ -21,6 +21,7 @@ quadratic = CAQuadraticBezierMake( CGPointMake( 0, 0),
 - Start every contour with `CGPathMoveToPoint`.
 - Close a contour before marking it as a hole.
 - Prefer `CGPathAddArcWithCenter`; the header and implementation treat it as the easier, preferred arc API.
+- Call `CGPathFixWindingDirectionsIfNeeded` before any fill query.
 
 ```c
 CGMutablePathRef   path;
@@ -40,9 +41,12 @@ CGPathAddArcWithCenter( path,
                         1.0f);
 CGPathCloseSubpath( path);
 CGPathSetSubpathFillStyle( path, CGPathFillStyleHole);
+
+// required before CGPathContainsFillPoint
+CGPathFixWindingDirectionsIfNeeded( path);
 ```
 
-Comparison: the names feel CoreGraphics-like, but the fill convention is local: clockwise is the default solid winding, and holes are explicit.
+Comparison: the names feel CoreGraphics-like, but the fill convention is local: clockwise is the default solid winding, and holes are explicit. Fill queries require a winding-fix pass first.
 
 ## Wrap pixel buffers with info first
 
@@ -64,6 +68,52 @@ if( CGBitmapNeedsConversion( srcImage, CGBitmapInfoMakeWH( 128, 128, 0, CGBitmap
    rgbaImage = CGBitmapConvert( srcImage,
                                 CGBitmapInfoMakeWH( 128, 128, 0, CGBitmapEncodingRGBABytes),
                                 NULL);
+```
+
+## Manipulate colors via HSBA, render as RGBA
+
+- `CGColor` is a value type (16-byte struct), not a pointer. Copy by assignment, not by reference.
+- All component values are in the `[0,1]` float range; the `Make` functions assert on out-of-range input.
+- Use named color functions (`CGColorMakeRed()`, `CGColorMakeWhite()`, etc.) in `src/mulle-color/CGColorConstants.h` for readability.
+- Use `CGColorDim` / `CGColorLighten` / `CGColorDesaturate` for HSBA adjustments. These operate in HSBA space internally but accept and return RGBA.
+
+```c
+CGColor   base;
+CGColor   result;
+
+base   = CGColorMakeRed();
+result = CGColorDesaturate( base, 0.5f);       // half saturation
+result = CGColorDim( base, 0.3f);               // darker
+result = CGColorSuggestTextColor( base);         // black or white
+```
+
+## Interpolate colors additive
+
+- Use `CGColorInterpolateAdditive` to get a `CGColorDiff`, then accumulate across frames with `CGColorAddDiff`.
+- HSBA interpolation wraps hue correctly via `CGHSBAComponentsPrepareForInterpolation`.
+
+```c
+CGColor       current;
+CGColor       start, end;
+CGColorDiff   diff;
+
+current = start;
+diff    = CGColorInterpolateAdditive( start, end, 0.5);
+current = CGColorAddDiff( current, diff);
+```
+
+## Use easing functions for animation
+
+- `CATweenFunction` is a function pointer `CGFloat (*)(struct CACubic *q, CGFloat t)`.
+- Predefined Penner-style functions live in `src/mulle-geometry/CACubic.h`.
+- Pass `NULL` for the `CACubic` parameter when using the fixed-parameter variants.
+
+```c
+CGFloat   t;
+
+t = CATweenEaseOutQuadratic( NULL, 0.25);
+t = CATweenEaseInOutCubic( NULL, 0.5);
+t = CATweenEaseInBounce( NULL, 0.75);
 ```
 
 ## Use frame helpers when pixel ratio matters

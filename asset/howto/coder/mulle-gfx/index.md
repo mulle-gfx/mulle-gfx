@@ -11,7 +11,8 @@ mulle-sde code search CGPathMoveToPoint
 mulle-sde code search CGBitmapConvert
 mulle-sde code search MulleLayoutAddToRow
 mulle-sde code search mulle_quadtree_insert
-mulle-sde api apropos bitmap path layout quadtree
+mulle-sde code search CATweenEaseOutQuadratic
+mulle-sde api apropos bitmap path layout quadtree color easing
 ```
 
 ## Local references
@@ -21,6 +22,8 @@ mulle-sde api apropos bitmap path layout quadtree
 - `src/mulle-gfx.h`
 - `src/mulle-geometry/CGGeometry.h`
 - `src/mulle-geometry/CAQuadratic.h`
+- `src/mulle-geometry/CACubic.h`
+- `src/mulle-geometry/CAAngle.h`
 - `src/mulle-path/CGPath.h`
 - `src/mulle-bitmap/CGBitmap.h`
 - `src/mulle-frame/CGFrame.h`
@@ -37,7 +40,7 @@ mulle-sde api apropos bitmap path layout quadtree
 
 | When you are... | Start with | Local rule |
 | --- | --- | --- |
-| doing scalar or point math | `src/mulle-geometry/CGGeometry.h`, `src/mulle-geometry/CAQuadratic.h` | Geometry is screen-oriented; path/rotation code assumes Y-down coordinates. |
+| doing scalar or point math, easing, or angle/rotation work | `src/mulle-geometry/CGGeometry.h`, `src/mulle-geometry/CAQuadratic.h`, `src/mulle-geometry/CACubic.h`, `src/mulle-geometry/CAAngle.h` | Geometry is screen-oriented (Y-down, CW positive). `CAAngle` origin is east; `CARotation` origin is north. Predefined Penner easing functions in `CACubic.h`. |
 | authoring reusable vector shapes | `src/mulle-path/CGPath.h` | Treat holes as explicit subpaths; solids are the default. |
 | moving pixel buffers or color values around | `src/mulle-bitmap/CGBitmap.h`, `src/mulle-frame/CGFrame.h`, `src/mulle-color/CGColor.h` | Pixel sizes are integer/pixel based, stride is bytes, and conversion allocates fresh storage. |
 | packing rectangles into rows or grids | `src/mulle-layout/MulleLayout.h`, `src/mulle-layout/MulleGrid.h` | Layout is manual packing, not a constraint solver. |

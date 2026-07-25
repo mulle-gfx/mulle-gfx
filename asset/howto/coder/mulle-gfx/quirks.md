@@ -8,6 +8,10 @@
 - A hole is only valid after `CGPathCloseSubpath`. `CGPathSetSubpathFillStyle` asserts if you try to use it on an open contour.
 - `CGPathAddArcWithCenter` starts by moving to the computed start point, so treat it as a fresh subpath builder, not as a tangent continuation helper.
 - `src/mulle-path/CGPoint+WindingNumber.c` uses non-zero winding with inclusive boundaries; points on the boundary count as inside.
+- `CGPathContainsFillPoint` silently returns wrong results unless you call `CGPathFixWindingDirectionsIfNeeded` first.
+- `CGRectGetMaxX` and `CGRectGetMaxY` return the first point **outside** the rectangle, not the last point inside. See the ascii diagrams in `src/mulle-geometry/CGGeometry.h`.
+- `CGRectIntersectsRect` returns false for adjacent rectangles (zero-width/height intersection does not count). See the comment at `src/mulle-geometry/CGGeometry.h:1190`.
+- Never pass NaN values to any `Make` function; all assert on NaN via `assert(!isnan(...))`.
 
 ## Bitmap, frame, and color ownership rules
 
@@ -16,6 +20,8 @@
 - `CGBitmapInfo.size` is in pixels, `stride` is in bytes, and the accessors operate on pixel coordinates, not raw byte offsets.
 - `src/mulle-bitmap/CGBitmap.h` calls out `CGBitmapEncodingRGBABytes` and `CGBitmapEncodingFlipYRGBABytes` as the main encodings; exotic formats exist, but the common path is RGBA.
 - `CGColorMake...` and `CGHexColorMake...` assert normalized 0..1 float components. `CGHexColor` packs RGBA in byte order `RRGGBBAA`.
+- `CGColor` is a value type (16-byte `struct NVGcolor`), not a pointer. Always copy by assignment, never by reference.
+- `CAAngle` origin is at EAST (0 = 3 o'clock). `CARotation` origin is at NORTH (0 = 12 o'clock). Do not assume they share the same zero direction.
 
 ## Layout and grid rules
 
