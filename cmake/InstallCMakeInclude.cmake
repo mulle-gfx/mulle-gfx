@@ -51,11 +51,10 @@ if( NOT __INSTALL_CMAKE_INCLUDE__CMAKE__)
 
              # Add a custom command for each header
              add_custom_command(
-                 TARGET ${LIBRARY_NAME}-headers
+                 TARGET ${LIBRARY_NAME}-headers POST_BUILD
                  COMMAND ${CMAKE_COMMAND} -E make_directory "${DEST_DIR}"
                  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HEADER} "${DEST_DIR}/${HEADER_FILENAME}"
                  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-                 DEPENDS ${HEADER}
              )
          endforeach()
 
