@@ -149,7 +149,7 @@ The geometry subsystem provides the foundational 2D types and operations.
 
 #### Advanced Geometry Types
 
-**`CAAffineTransform`**: NOT a struct but a 4-element `float` array (`CGFloat m[4]`). Represents a 2D affine transform as `{sx, sy, tx, ty}`.
+**`CGAffineTransform`**: NOT a struct but a 4-element `float` array (`CGFloat m[4]`). Represents a 2D affine transform as `{sx, sy, tx, ty}`.
 
 **`CACubic`**: Cubic Bezier curve with 4 control values (for easing).
 - `CACubicMake(p0, p1, p2, p3)`: Create cubic
@@ -225,14 +225,14 @@ The color subsystem provides a complete color management system compatible with 
 - `CGColorMakeWithHSBComponents(float hsb[3])`: From HSB array
 - `CGColorMakeWithOKLabComponents(float oklab[4])`: OKLab to RGBA
 - `CGColorMakeWithOKLab(float l, float m, float s, float a)`: OKLab to RGBA
-- `CGColorGetOKLabComponents(CGColor color, float lmsa[4])`: RGBA to OKLab
+- `void CGColorGetOKLabComponents(CGColor color, float lmsa[4])`: RGBA to OKLab
 
 **Grayscale Creation:**
 - `CGColorMakeWithGray(float gray)`: Grayscale with alpha=1
 - `CGColorMakeWithGrayByte(unsigned char gray)`: From byte (alpha=255)
 - `CGColorMakeWithGrayAlpha(float gray, float alpha)`: With explicit alpha
 - `CGColorMakeWithGrayAlphaBytes(unsigned char gray, unsigned char alpha)`: Bytes with alpha
-- `CGColorGetGray(CGColor color)`: Convert to grayscale (ITU-R BT.709 luma)
+- `float CGColorGetGray(CGColor color)`: Convert to grayscale (ITU-R BT.709 luma)
 
 **Random Colors:**
 - `CGColorMakeRandom(CGHexColor color, CGHexColor mask)`: Randomize unmasked bits
@@ -241,69 +241,69 @@ The color subsystem provides a complete color management system compatible with 
 - `CGColorMakeRandomHueOpaqueMinMax(float min, float max)`: Random hue in range
 
 **Color Queries:**
-- `CGColorGetNumberOfComponents(CGColor color)`: Returns 4
-- `CGColorGetRGBAComponents(CGColor color, float rgba[4])`: Extract components
-- `CGColorGetAlpha(CGColor color)`: Get alpha
-- `CGColorGetHexColor(CGColor color)`: Convert to hex
-- `CGColorGetHSLAComponents(CGColor color, float hsla[4])`: Extract HSLA
-- `CGColorGetHSVAComponents(CGColor color, float hsva[4])`: Extract HSVA
-- `CGColorGetHSBAComponents(CGColor color, float hsba[4])`: Extract HSBA
-- `CGColorEqualToColor(CGColor color, CGColor other)`: Memcmp equality
-- `CGColorCompare(CGColor color, CGColor otherColor)`: Color comparison for sorting
+- `int CGColorGetNumberOfComponents(CGColor color)`: Returns 4
+- `void CGColorGetRGBAComponents(CGColor color, float rgba[4])`: Extract components
+- `float CGColorGetAlpha(CGColor color)`: Get alpha
+- `CGHexColor CGColorGetHexColor(CGColor color)`: Convert to hex
+- `void CGColorGetHSLAComponents(CGColor color, float hsla[4])`: Extract HSLA
+- `void CGColorGetHSVAComponents(CGColor color, float hsva[4])`: Extract HSVA
+- `void CGColorGetHSBAComponents(CGColor color, float hsba[4])`: Extract HSBA (alias for HSVA)
+- `int CGColorEqualToColor(CGColor color, CGColor other)`: Memcmp equality
+- `int CGColorCompare(CGColor color, CGColor otherColor)`: Color comparison for sorting
 
 **Alpha Transparency:**
-- `CGAlphaIsTransparent(float a)`: Check if transparent (assumes 16-bit)
-- `CGAlphaIsTransparentWithBitDepth(float a, unsigned int depth)`: With explicit bit depth
-- `CGAlphaIsOpaque(float a)`: Check if opaque (16-bit)
-- `CGAlphaIsOpaqueWithBitDepth(float a, unsigned int depth)`: With explicit bit depth
-- `CGColorIsTransparent(CGColor color)`: Check color transparency
-- `CGColorIsOpaque(CGColor color)`: Check color opacity
+- `int CGAlphaIsTransparent(float a)`: Check if transparent (assumes 16-bit)
+- `int CGAlphaIsTransparentWithBitDepth(float a, unsigned int depth)`: With explicit bit depth
+- `int CGAlphaIsOpaque(float a)`: Check if opaque (16-bit)
+- `int CGAlphaIsOpaqueWithBitDepth(float a, unsigned int depth)`: With explicit bit depth
+- `int CGColorIsTransparent(CGColor color)`: Check color transparency
+- `int CGColorIsOpaque(CGColor color)`: Check color opacity
 
 **Alpha Manipulation:**
-- `CGColorBySettingAlpha(CGColor color, float alpha)`: Set alpha
-- `CGColorSetAlpha(CGColor color, float alpha)`: Alias for BySettingAlpha
-- `CGColorAddAlpha(CGColor color, float alpha)`: Add to alpha
-- `CGColorSubtractAlpha(CGColor color, float alpha)`: Subtract from alpha
-- `CGColorMultiplyAlpha(CGColor color, float alpha)`: Multiply alpha
+- `CGColor CGColorBySettingAlpha(CGColor color, float alpha)`: Set alpha
+- `CGColor CGColorSetAlpha(CGColor color, float alpha)`: Alias for BySettingAlpha
+- `CGColor CGColorAddAlpha(CGColor color, float alpha)`: Add to alpha
+- `CGColor CGColorSubtractAlpha(CGColor color, float alpha)`: Subtract from alpha
+- `CGColor CGColorMultiplyAlpha(CGColor color, float alpha)`: Multiply alpha
 
 **Color Manipulation:**
-- `CGColorDim(CGColor color, float value)`: Darken using HSLA
-- `CGColorLighten(CGColor color, float value)`: Lighten (negative dim)
-- `CGColorByMultiplingSaturation(CGColor color, float factor)`: Scale saturation
-- `CGColorDesaturate(CGColor color, float value)`: Reduce saturation
-- `CGColorSaturate(CGColor color, float value)`: Increase saturation
-- `CGColorInvertRGB(CGColor color)`: Invert RGB, keep alpha
-- `CGColorInvertRGBA(CGColor color)`: Invert all components
-- `CGColorSuggestTextColor(CGColor color)`: Black or white based on luminance
-- `CGColorEnsureContrastWithColorAndMargin(CGColor color, CGColor otherColor, float margin)`: Ensure contrast
-- `CGColorEnsureContrastWithColor(CGColor color, CGColor otherColor)`: Ensure contrast (0.25 margin)
+- `CGColor CGColorDim(CGColor color, float value)`: Darken using HSLA
+- `CGColor CGColorLighten(CGColor color, float value)`: Lighten (negative dim)
+- `CGColor CGColorByMultiplingSaturation(CGColor color, float factor)`: Scale saturation
+- `CGColor CGColorDesaturate(CGColor color, float value)`: Reduce saturation
+- `CGColor CGColorSaturate(CGColor color, float value)`: Increase saturation
+- `CGColor CGColorInvertRGB(CGColor color)`: Invert RGB, keep alpha
+- `CGColor CGColorInvertRGBA(CGColor color)`: Invert all components
+- `CGColor CGColorSuggestTextColor(CGColor color)`: Black or white based on luminance
+- `CGColor CGColorEnsureContrastWithColorAndMargin(CGColor color, CGColor otherColor, float margin)`: Ensure contrast
+- `CGColor CGColorEnsureContrastWithColor(CGColor color, CGColor otherColor)`: Ensure contrast (0.25 margin)
 
 #### Color Difference and Interpolation
 
 **`struct CGColorDiff`**: Color difference with `float v[4]` (same size as CGColor).
-- `CGColorDiffMake(v0, v1, v2, v3)`: Create diff
+- `CGColorDiffMake(float v0, float v1, float v2, float v3)`: Create diff
 - `CGColorDiffMakeWithComponents(float value[4])`: From array
-- `CGColorDiffAdd(a, b)`: Add diffs
-- `CGColorDiffSubtract(a, b)`: Subtract diffs
+- `CGColorDiffAdd(CGColorDiff a, CGColorDiff b)`: Add diffs
+- `CGColorDiffSubtract(CGColorDiff a, CGColorDiff b)`: Subtract diffs
 - `CGColorDiffZero`: Zero constant
 
 **Interpolation:**
-- `CGColorAddDiff(CGColor a, CGColorDiff b)`: Apply diff to color
-- `CGColorMakeWithInterpolatedHSBAComponents(float hsba_start[4], float hsba_end[4], double x)`: Interpolate HSBA
-- `CGHSBAComponentsPrepareForInterpolation(float start[4], float end[4])`: Adjust HSBA for smooth interpolation
-- `CGColorInterpolate(CGColor start, CGColor end, double x)`: Interpolate two colors
-- `CGColorInterpolateAdditive(CGColor start, CGColor end, double x)`: Interpolate, return diff
+- `CGColor CGColorAddDiff(CGColor a, CGColorDiff b)`: Apply diff to color
+- `CGColor CGColorMakeWithInterpolatedHSBAComponents(float hsba_start[4], float hsba_end[4], double x)`: Interpolate HSBA
+- `void CGHSBAComponentsPrepareForInterpolation(float start[4], float end[4])`: Adjust HSBA for smooth interpolation
+- `CGColor CGColorInterpolate(CGColor start, CGColor end, double x)`: Interpolate two colors
+- `CGColorDiff CGColorInterpolateAdditive(CGColor start, CGColor end, double x)`: Interpolate, return diff
 
 #### Named Color Constants
 
 **`CGColorConstants.h`**: 140+ named color functions using the pattern `CGColorMakeAliceBlue()`, `CGColorMakeAzure()`, etc. Also provides `CGColorData*` macros for static initialization. Includes standard CSS/X11 colors plus transparent, clear, and several artist pigment colors (Alizarin Crimson, Cadmium Yellow, Prussian Blue, etc.).
 
 **`CGColorNames.h`**: Color name utilities.
-- `CGColorMakeWithUTF8String(char *s)`: Parse named color string
-- `CGColorMakeWithRandomName(void)`: Random named color
-- `CGColorMakeWithNameAtIndex(unsigned int index)`: Color by name index
-- `CGColorNameAtIndex(unsigned int index)`: Get name by index
-- `CGColorGetCommonName(CGColor color)`: Find closest named color
+- `CGColor CGColorMakeWithUTF8String(char *s)`: Parse named color string
+- `CGColor CGColorMakeWithRandomName(void)`: Random named color
+- `CGColor CGColorMakeWithNameAtIndex(unsigned int index)`: Color by name index
+- `char *CGColorNameAtIndex(unsigned int index)`: Get name by index
+- `char *CGColorGetCommonName(CGColor color)`: Find closest named color
 
 ### 3.3. `mulle-bitmap` - Bitmap and Image Handling
 
@@ -311,14 +311,19 @@ The bitmap subsystem manages pixel buffers and image I/O.
 
 #### Core Bitmap Types
 
-**`CGPixelPoint`**: Integer-based pixel position with `x` and `y` (`NSInteger`).
-- `CGPixelPointMake(x, y)`: Create pixel coordinate
+**`struct CGPixelPoint`**: Integer-based pixel position with `x` and `y` (`NSInteger`).
+- `CGPixelPointMake(NSInteger x, NSInteger y)`: Create pixel coordinate
+- `CGPixelPointZero`: Zero constant
 
-**`CGPixelSize`**: Integer-based pixel dimensions with `width` and `height`.
-- `CGPixelSizeMake(w, h)`: Create pixel size
+**`struct CGPixelSize`**: Integer-based pixel dimensions with `width` and `height`.
+- `CGPixelSizeMake(NSInteger w, NSInteger h)`: Create pixel size (asserts w>=0, h>=0)
+- `CGPixelSizeZero`: Zero constant
 
-**`CGPixelRect`**: Integer-based pixel rectangle.
-- `CGPixelRectMake(x, y, w, h)`: Create pixel rectangle
+**`struct CGPixelRect`**: Integer-based pixel rectangle with `origin` and `size`.
+- `CGPixelRectMake(NSInteger x, NSInteger y, NSInteger w, NSInteger h)`: Create pixel rectangle
+- `CGPixelRectZero`, `CGPixelRectNull`: Constants
+- `CGPixelRectIntersection(r1, r2)`: Intersection of two pixel rects
+- `CGPixelRectUnion(r1, r2)`: Union of two pixel rects
 
 **`CGBitmapEncoding`**: Describes pixel format and layout.
 - Encoding constants:
@@ -326,54 +331,79 @@ The bitmap subsystem manages pixel buffers and image I/O.
   - `CGBitmapEncodingFlipYRGBABytes`: Vertically flipped RGBA
   - `CGBitmapEncodingRGBBytes`: 3-byte RGB
   - `CGBitmapEncodingMonochromeBytes`: 1-byte grayscale
-  - Float variants: `CGBitmapEncodingRGBAFloats`, etc.
+  - Float variants: `CGBitmapEncodingRGBAFloats`, `CGBitmapEncodingRGBFloats`, `CGBitmapEncodingMonochromeFloats`
+  - Flipped variants of all above
 - Query functions:
-  - `CGBitmapEncodingGetPixelSize()`: Bytes per pixel
-  - `CGBitmapEncodingGetNumberOfColorComponents()`: Color channels (1, 3, or 4)
-  - `CGBitmapEncodingHasAlpha()`: Check for alpha channel
-  - `CGBitmapEncodingIsFlipped()`: Check Y-flip status
-  - `CGBitmapEncodingIsFP()`: Check if floating-point format
+  - `CGBitmapEncodingGetNumberOfColorComponents(e)`: Color channels (1, 3, or 4)
+  - `CGBitmapEncodingGetPixelSize(e)`: Bytes per pixel
+  - `CGBitmapEncodingHasAlpha(e)`: Check for alpha channel
+  - `CGBitmapEncodingIsFlipped(e)`: Check Y-flip status
+  - `CGBitmapEncodingIsFP(e)`: Check if floating-point format
+  - `CGBitmapEncodingIsRGBABytes(e)`, `CGBitmapEncodingIsRGBAFloats(e)`: Encoding checks
+  - `CGBitmapEncodingByFlipping(e)`: Return flipped variant
+  - `CGBitmapEncodingByRemovingFlipping(e)`: Return unflipped variant
+- `char *CGBitmapEncodingUTF8String(CGBitmapEncoding encoding)`: String representation
 
 **`struct CGBitmapInfo`**: Describes bitmap layout without pixel data.
-- Fields: `size` (CGPixelSize), `stride` (bytes per row), `encoding`
-- `CGBitmapInfoMake()`: Create info structure
-- `CGBitmapInfoMakeWHRGBABytes()`: Create info for standard RGBA bytes
-- `CGBitmapInfoGetAllocationLength()`: Calculate total memory needed
-- `CGBitmapInfoGetLineLength()`: Calculate bytes per row
-- `CGBitmapInfoGetByteOffset()`: Calculate byte offset for pixel coordinate
+- Fields: `size` (CGPixelSize), `stride` (NSInteger, bytes per row), `encoding`
+- `CGBitmapInfoMake(struct CGPixelSize size, NSInteger stride, CGBitmapEncoding encoding)`: Create info
+- `CGBitmapInfoMakeWH(NSInteger w, NSInteger h, NSInteger stride, CGBitmapEncoding encoding)`: Create from WH
+- `CGBitmapInfoMakeWHRGBABytes(NSInteger w, NSInteger h)`: Create for standard RGBA bytes
+- `NSUInteger CGBitmapInfoGetAllocationLength(info)`: Total memory needed
+- `NSInteger CGBitmapInfoGetLineLength(info)`: Bytes per row (without stride padding)
+- `NSInteger CGBitmapInfoGetByteOffset(info, point)`: Byte offset for pixel coordinate
+- `void *CGBitmapInfoGetLineBytes(info, y, bytes)`: Get line pointer
+- `void *CGBitmapInfoGetPixelBytes(info, point, bytes)`: Get pixel pointer
+- `CGBitmapInfoNull`: Null constant
 
 **`struct CGBitmap`**: Complete bitmap with pixel data.
 - Fields: `bytes` (void*), `info` (CGBitmapInfo), `allocator`
 - Lifecycle:
-  - `CGBitmapMake()`: Create bitmap from existing buffer
-  - `CGBitmapInit()`: Initialize bitmap structure
-  - `CGBitmapDone()`: Free bitmap memory (if allocator is set)
-  - `_CGBitmapDone()`: No-NULL-check variant
+  - `CGBitmapMake(void *bytes, struct CGBitmapInfo info, struct mulle_allocator *allocator)`: Create from buffer
+  - `void CGBitmapInit(struct CGBitmap *p, void *bytes, struct CGBitmapInfo info, struct mulle_allocator *allocator)`: Init
+  - `void _CGBitmapDone(struct CGBitmap *p)`: Free if allocator set
+  - `void CGBitmapDone(struct CGBitmap bitmap)`: Free value-type variant
 - Accessors:
-  - `CGBitmapGetSize()`: Get pixel dimensions
-  - `CGBitmapGetEncoding()`: Get pixel format
-  - `CGBitmapGetBytes()`: Get raw pixel buffer
-  - `CGBitmapGetWidth()`, `CGBitmapGetHeight()`: Dimensions
-  - `CGBitmapGetStride()`: Bytes per row
-  - `CGBitmapGetLineBytes()`: Get pointer to row
-  - `CGBitmapGetPixelBytes()`: Get pointer to specific pixel
-- `CGBitmapIsNull()`: Check for null bitmap
+  - `CGBitmapGetSize()`, `CGBitmapGetEncoding()`, `CGBitmapGetBytes()`
+  - `CGBitmapGetWidth()`, `CGBitmapGetHeight()`, `CGBitmapGetStride()`
+  - `CGBitmapGetLineBytes()`, `CGBitmapGetPixelBytes()`
+  - `CGBitmapGetAllocator()`, `CGBitmapGetBitmapInfo()`
+- `int CGBitmapIsNull(struct CGBitmap bitmap)`: Null check
+- `CGBitmapNull`: Null constant
 
 #### Bitmap Operations
 
 **Conversion and Copying:**
-- `CGBitmapConvert()`: Convert between formats and/or resize
-- `CGBitmapCopy()`: Duplicate bitmap
-- `CGBitmapNeedsConversion()`: Check if conversion is needed
+- `struct CGBitmap CGBitmapConvert(struct CGBitmap image, struct CGBitmapInfo dstInfo, struct mulle_allocator *allocator)`: Convert between formats/resize (uses STB resize)
+- `struct CGBitmap CGBitmapCopy(struct CGBitmap image, struct mulle_allocator *allocator)`: Duplicate bitmap
+- `int CGBitmapNeedsConversion(struct CGBitmap bitmap, struct CGBitmapInfo info)`: Check if conversion is needed
 
-**Image I/O (via STB):**
-- `CGBitmap+STBImage.h`: Loading images (PNG, JPEG, BMP, etc.) via `stb_image.h`
-- `CGBitmap+BMP.h`: BMP format support
-- `stb_image.h`, `stb_image_resize2.h`, `stb_image_write.h`: Embedded STB libraries
+**Image I/O (STB):**
+- `void CGBitmapInitWithContentsOfFile(struct CGBitmap *bitmap, char *filename)`: Load image file (PNG, JPEG, etc.)
+- `void _CGBitmapInitWithFILE(struct CGBitmap *bitmap, FILE *fp)`: Load from file handle
+- `void CGBitmapInitWithFileBytes(struct CGBitmap *bitmap, void *bytes, size_t length)`: Load from memory
+- `int CGBitmapWriteToPNGFile(struct CGBitmap bitmap, char *filename)`: Write PNG (returns 0 on success)
+- `int CGBitmapWriteToJPGFile(struct CGBitmap bitmap, char *filename, int quality)`: Write JPEG
+- `int _CGBitmapConvertSTB(struct CGBitmap dstImage, struct CGBitmap srcImage)`: Internal STB conversion
+- `struct mulle_allocator mulle_stb_allocator`: STB-level allocator reference
+
+**BMP I/O:**
+- `int CGBitmapWriteToBMPFile(struct CGBitmap bitmap, char *filename)`: Write BMP file
+- `int CGBitmapDump(struct CGBitmap bitmap)`: Debug dump to sequential BMP files (`./bitmap-0000.bmp`)
+- `int bmp_rgba32_write_file(char *filename, void *image, unsigned int width, unsigned int height, int stridebytes)`: Low-level RGBA BMP write
+- `int bmp_grayscale_write_file(char *filename, void *image, unsigned int width, unsigned int height, int stridebytes)`: Low-level grayscale BMP write
+- `int bmpfile_write_rgba32_header(FILE *fp, unsigned int width, unsigned int height)`: Write BMP header
+- `int bmpfile_write_rgba32_bitmap(FILE *fp, void *bitmap, unsigned int width, unsigned int height, int stridebytes)`: Write RGBA to FILE*
+- `int bmpfile_write_grayscale_bitmap(FILE *fp, void *bitmap, unsigned int width, unsigned int height, int stridebytes)`: Write grayscale to FILE*
 
 **Pixel Access:**
-- `_CGBitmapGetPixelRGBAFloatComponents()`: Read pixel as RGBA float[4]
-- `CGBitmapColorAverage1x1AtPoint()`: Sample color at fractional coordinates
+- `int _CGBitmapGetPixelRGBAFloatComponents(struct CGBitmap *bitmap, struct CGPixelPoint point, float rgba[4])`: Read pixel as RGBA float[4]
+- `void CGBitmapColorAverage1x1AtPoint(struct CGBitmap bitmap, float x, float y, float rgba[4])`: Sample color at fractional coordinates (1x1 box filter)
+
+**Third-Party Code (embedded):**
+- `stb_image.h`: Image loading (public domain)
+- `stb_image_resize2.h`: Image resizing (public domain)
+- `stb_image_write.h`: Image writing (public domain)
 
 ### 3.4. `mulle-path` - Vector Path System
 
@@ -466,7 +496,8 @@ The path subsystem provides 2D vector graphics capabilities with winding number 
 - `void _CGPathReverseLineSegment(CGPoint *start, CGPoint *end)`: Reverse line
 - `void _CGPathReverseQuadSegment(CGPoint *start, CGPoint *control, CGPoint *end)`: Reverse quad
 - `void _CGPathReverseBezierSegment(CGPoint *start, CGPoint *cp1, CGPoint *cp2, CGPoint *end)`: Reverse cubic
-- `void _CGPathComputeFineBounds(CGPath *path)`, `void _CGPathComputeCoarseBounds(CGPath *path)`: Bounds computation
+- `void _CGPathComputeFineBounds(CGPath *path)`: Fine bounds computation
+- `void _CGPathComputeCoarseBounds(CGPath *path)`: Coarse bounds computation
 - `CGFloat _CGPathComputeLength(CGPath *path)`: Length computation
 
 #### Point Distance Functions (`CGPoint+Distance.h`)
@@ -496,9 +527,12 @@ Manual row-based layout for positioning rectangles.
 The layout state structure for incremental rectangle placement.
 - Fields: `originalRect`, `originalMargins`, `rect`, `margins`, `reverse`
 - Lifecycle:
-  - `MulleLayoutInit()`: Start layout in rectangle with initial margins
-  - `MulleLayoutInitReverse()`: Start layout with right-to-left flow
-  - `MulleLayoutDone()`: Cleanup (currently no-op, future-proofed)
+  - `void _MulleLayoutInit(struct MulleLayout *p, CGRect rect, MulleEdgeInsets margins)`: Init
+  - `void MulleLayoutInit(struct MulleLayout *p, CGRect rect, MulleEdgeInsets margins)`: NULL-safe init
+  - `void _MulleLayoutInitReverse(struct MulleLayout *p, CGRect rect, MulleEdgeInsets margins)`: Init with right-to-left flow
+  - `void MulleLayoutInitReverse(struct MulleLayout *p, CGRect rect, MulleEdgeInsets margins)`: NULL-safe reverse init
+  - `void _MulleLayoutDone(struct MulleLayout *p)`: Cleanup (no-op, future-proofed)
+  - `void MulleLayoutDone(struct MulleLayout *p)`: NULL-safe done
 
 **Core Concepts**:
 - Rectangles are added left-to-right within rows
@@ -507,23 +541,33 @@ The layout state structure for incremental rectangle placement.
 - Returns `CGRectNull` when item doesn't fit in current row
 
 **Layout Operations**:
-- `MulleLayoutAddToRow()`: Add rectangle to current row
-  - Parameters: `size`, `margins` (outside rect)
-  - Returns: Positioned CGRect, or CGRectNull if doesn't fit
-- `MulleLayoutAddToRowWithOverflow()`: Add even if it doesn't fit
-- `MulleLayoutNewRow()`: Move to next row
-- `MulleLayoutAddRowWithHeight()`: Add full-width row of specific height
+- `CGRect _MulleLayoutAddToRow(struct MulleLayout *p, CGSize size, MulleEdgeInsets margins)`: Add to row
+- `CGRect MulleLayoutAddToRow(struct MulleLayout *p, CGSize size, MulleEdgeInsets margins)`: NULL-safe add
+- `CGRect _MulleLayoutAddToRowWithOverflow(struct MulleLayout *p, CGSize size, MulleEdgeInsets margins)`: Add even if it doesn't fit
+- `CGRect MulleLayoutAddToRowWithOverflow(struct MulleLayout *p, CGSize size, MulleEdgeInsets margins)`: NULL-safe overflow add
+- `void _MulleLayoutNewRow(struct MulleLayout *p)`: Move to next row
+- `void MulleLayoutNewRow(struct MulleLayout *p)`: NULL-safe new row
+- `CGRect _MulleLayoutAddRowWithHeight(struct MulleLayout *p, CGFloat h, MulleEdgeInsets margins)`: Add full-width row
+- `CGRect MulleLayoutAddRowWithHeight(struct MulleLayout *p, CGFloat h, MulleEdgeInsets margins)`: NULL-safe full-width row
 
 **Query Functions**:
-- `MulleLayoutGetContentRect()`: Get total content area
-- `MulleLayoutGetRowContentRect()`: Get current row's used area
-- `MulleLayoutGetRemainingRowContentRect()`: Get current row's remaining space
-- `MulleLayoutIsEmptyRow()`: Check if row has any items
+- `CGRect MulleLayoutGetContentRect(struct MulleLayout *p)`: Get total content area
+- `CGRect _MulleLayoutGetRowContentRect(struct MulleLayout *p)`: Get current row's used area
+- `CGRect MulleLayoutGetRowContentRect(struct MulleLayout *p)`: NULL-safe row content rect
+- `CGRect _MulleLayoutGetRemainingRowContentRect(struct MulleLayout *p)`: Get remaining space
+- `CGRect MulleLayoutGetRemainingRowContentRect(struct MulleLayout *p)`: NULL-safe remaining space
+- `int _MulleLayoutIsEmptyRow(struct MulleLayout *p)`: Check if row has items
+- `int MulleLayoutIsEmptyRow(struct MulleLayout *p)`: NULL-safe empty check
 
-**`MulleEdgeInsets`**: Margins around rectangles.
-- Fields: `top`, `left`, `bottom`, `right`
-- `MulleEdgeInsetsMake()`: Create insets
-- `MulleEdgeInsetsInsetRect()`: Apply insets to rectangle
+**Related types:**
+- `MulleEdgeInsets`: Margins with `top`, `left`, `bottom`, `right` fields
+  - `MulleEdgeInsetsMake(CGFloat top, CGFloat left, CGFloat bottom, CGFloat right)`
+  - `CGRect MulleEdgeInsetsInsetRect(MulleEdgeInsets insets, CGRect rect)`
+- `MulleCornerInsets`: Corner insets struct
+- `MulleLayoutPlacement`: Placement options for layout
+- `MulleLayoutContent`: Content layout configuration
+- `MulleLayoutPartition`: Partition configuration
+- `MulleGrid`: Grid layout utilities
 
 ### 3.6. `mulle-quadtree` - Spatial Indexing
 
@@ -534,40 +578,58 @@ Efficient rectangle storage and querying.
 Opaque quadtree structure for spatial partitioning.
 
 **Lifecycle**:
-- `mulle_quadtree_create()`: Create quadtree
-  - Parameters: `rect` (world bounds), `max_levels`, `max_points_per_node`, `allocator`
-  - Returns: Pointer to quadtree or NULL
-- `mulle_quadtree_destroy()`: Free quadtree memory
-- `mulle_quadtree_reset()`: Clear and reuse with new bounds
+- `struct mulle_quadtree* mulle_quadtree_create(CGRect rect, unsigned int max_levels, unsigned int max_points_per_node, struct mulle_allocator *allocator)`: Create quadtree
+- `void mulle_quadtree_destroy(struct mulle_quadtree *tree)`: Free quadtree memory
+- `void mulle_quadtree_reset(struct mulle_quadtree* tree, CGRect world_rect)`: Clear and reuse with new bounds
 
 **Insertion and Removal**:
-- `mulle_quadtree_insert()`: Add rectangle with payload
-- `mulle_quadtree_remove_payload()`: Remove by payload and rect
-- `mulle_quadtree_change_payload()`: Update payload for existing entry
+- `int mulle_quadtree_insert(struct mulle_quadtree* tree, CGRect rect, void *payload)`: Add rectangle (returns 0 if rect does not intersect tree)
+- `unsigned int mulle_quadtree_remove_payload(struct mulle_quadtree* tree, CGRect rect, void* payload)`: Remove by payload+rect
+- `unsigned int mulle_quadtree_change_payload(struct mulle_quadtree* tree, CGRect rect, void *payload, void *newpayload)`: Update payload
 
 **Queries**:
-- `mulle_quadtree_find_point()`: Find rectangles containing point (callback)
-- `mulle_quadtree_find_intersecting_rect()`: Find intersecting rectangles (callback)
-- `mulle_quadtree_walk()`: Visit all rectangles (callback)
-- `mulle_quadtree_count()`: Get total rectangle count
+- `unsigned int mulle_quadtree_find_point(struct mulle_quadtree* tree, CGPoint point, mulle_quadtree_callback callback, void *context)`: Find containing rectangles
+- `unsigned int mulle_quadtree_find_intersecting_rect(struct mulle_quadtree* tree, CGRect rect, mulle_quadtree_callback callback, void *context)`: Find intersecting
+- `unsigned int mulle_quadtree_walk(struct mulle_quadtree* tree, mulle_quadtree_callback callback, void* context)`: Visit all
+- `static inline unsigned int mulle_quadtree_count(struct mulle_quadtree* tree)`: Count (calls walk with NULL callback)
 
 **Callback Type**:
 - `typedef void (*mulle_quadtree_callback)(CGRect rect, void* payload, void* context)`
 
 **Debugging**:
-- `mulle_quadtree_dump()`: Print tree structure to FILE*
+- `void mulle_quadtree_dump(struct mulle_quadtree *tree, FILE *fp)`: Print tree structure
 
 ### 3.7. `mulle-fparray` - Float/Point Array Utilities
 
 Utility functions for managing arrays of floats and points. Uses `mulle_floatarray` for allocation-tracked storage.
 
+**`struct mulle_floatarray`**: Float array with allocation tracking.
+- Access via `_mulle_floatarray_get_count()`, `_mulle_floatarray_get_floats()`, `mulle_floatarray_get_allocator()`
+
+**`mulle--floatarray.h` / `mulle-floatarray.h`**: Core float array type and management functions used by `CGPath` and other components.
+
 ### 3.8. `mulle-hexcolor` - Hex Color Parsing
 
-Utilities for parsing hexadecimal color strings. Provides `CGHexColor` type and conversion functions used by mulle-color's named color system.
+Utilities for parsing hexadecimal color strings. Provides `CGHexColor` type and conversion functions used by mulle-color's named color system. **Note:** This constituent originates from the `mulle-c` project, not `mulle-gfx`.
 
 ### 3.9. `mulle-frame` - Geometry-Bitmap Integration
 
-Bridge between `mulle-geometry` and `mulle-bitmap`, providing operations combining CGRect with CGBitmap.
+Bridge between `mulle-geometry` and `mulle-bitmap`, providing type conversion between integer pixel coordinates and floating-point geometric coordinates. All functions are static inline.
+
+**Point Conversion:**
+- `CGPoint CGPointMakeWithPixelPoint(struct CGPixelPoint a)`: PixelPoint → CGPoint (direct cast)
+- `struct CGPixelPoint CGPixelPointMakeWithPoint(struct CGPoint a)`: CGPoint → PixelPoint (roundf)
+
+**Size Conversion:**
+- `CGSize CGSizeMakeWithPixelSize(struct CGPixelSize a)`: PixelSize → CGSize (direct cast)
+- `struct CGPixelSize CGPixelSizeMakeWithSize(CGSize a)`: CGSize → PixelSize (roundf)
+
+**Rect Conversion:**
+- `CGRect CGRectMakeWithPixelRect(struct CGPixelRect a)`: PixelRect → CGRect
+- `CGRect CGRectMakeWithPixelSize(struct CGPixelSize a)`: PixelSize → CGRect (origin=0,0)
+- `struct CGPixelRect CGPixelRectMakeWithRect(CGRect a)`: CGRect → PixelRect (roundf)
+- `struct CGPixelRect CGPixelRectMakeWithSize(CGSize a)`: CGSize → PixelRect (origin=0,0)
+- `struct CGPixelRect CGPixelRectMakeWithPixelSize(struct CGPixelSize a)`: PixelSize → PixelRect
 
 ## 4. Performance Characteristics
 
@@ -654,6 +716,13 @@ Bridge between `mulle-geometry` and `mulle-bitmap`, providing operations combini
 - `CGPathAddArc` is NOT recommended (raw radians, error-prone)
 - Call `CGPathFixWindingDirectionsIfNeeded` before fill operations
 - Bounds and length are cached; invalidate cache manually only if needed
+
+**Bitmap Usage**:
+- Use `CGBitmapEncodingRGBABytes` for general rendering; `CGBitmapEncodingFlipYRGBABytes` for OpenGL
+- Call `CGBitmapNeedsConversion()` before `CGBitmapConvert()` to avoid unnecessary conversions
+- Use `CGBitmapInitWithContentsOfFile()` to load images from disk (STB-backed)
+- Use `CGBitmapWriteToPNGFile()` or `CGBitmapWriteToBMPFile()` for saving
+- The `mulle_stb_allocator` is shared and should not be directly freed
 
 **Quadtree Usage**:
 - Choose conservative `max_levels` (3-5) to avoid performance degradation
@@ -846,29 +915,43 @@ void   calculate_layout_bounds( void)
 }
 ```
 
-### Example 5: Bitmap Creation and Conversion
+### Example 5: Loading and Writing Images (STB/BMP I/O)
 
 ```c
 #include <mulle-gfx/mulle-gfx.h>
 
-struct CGBitmap   convert_to_rgba( struct CGBitmap src)
+void   load_and_convert_image( char *filename)
 {
-   struct mulle_allocator   *allocator;
+   struct CGBitmap          src_bitmap;
+   struct CGBitmap          dst_bitmap;
    struct CGBitmapInfo      dst_info;
-   struct CGBitmap          dst;
+   struct mulle_allocator   *allocator;
 
    allocator = mulle_allocator_get_stdlib();
-   dst_info  = CGBitmapInfoMakeWHRGBABytes( CGBitmapGetWidth( src),
-                                            CGBitmapGetHeight( src));
 
-   if( ! CGBitmapNeedsConversion( src, dst_info))
-      return( CGBitmapCopy( src, allocator));
+   CGBitmapInitWithContentsOfFile( &src_bitmap, filename);
+   if( CGBitmapIsNull( src_bitmap))
+   {
+      fprintf( stderr, "Failed to load: %s\n", filename);
+      return;
+   }
 
-   dst = CGBitmapConvert( src, dst_info, allocator);
-   if( CGBitmapIsNull( dst))
-      fprintf( stderr, "Bitmap conversion failed\n");
+   printf( "Loaded: %ldx%ld encoding=%s\n",
+           (long) CGBitmapGetWidth( src_bitmap),
+           (long) CGBitmapGetHeight( src_bitmap),
+           CGBitmapEncodingUTF8String( CGBitmapGetEncoding( src_bitmap)));
 
-   return( dst);
+   dst_info  = CGBitmapInfoMakeWHRGBABytes( CGBitmapGetWidth( src_bitmap),
+                                            CGBitmapGetHeight( src_bitmap));
+   dst_bitmap = CGBitmapConvert( src_bitmap, dst_info, allocator);
+
+   if( ! CGBitmapIsNull( dst_bitmap))
+   {
+      CGBitmapWriteToPNGFile( dst_bitmap, "output.png");
+      CGBitmapDone( dst_bitmap);
+   }
+
+   CGBitmapDone( src_bitmap);
 }
 ```
 
@@ -968,20 +1051,20 @@ void   layout_button_row( void)
 
 **Direct mulle-sde Dependencies:**
 - `mulle-core`: Foundational C library providing allocators, buffers, threads, and core utilities
-- `zlib` (included via amalgamated dependency): Compression support
+- `zlib`: Compression support (via tar download, `v1.3.2`)
 - `math` (OS library, `m`): Standard math library for floating-point operations
 - `z` (OS library): zlib compression
 
 **Constituent Libraries** (amalgamated, not external dependencies):
-- `mulle-bitmap`: Bitmap and pixel buffer management
-- `mulle-color`: Color creation, manipulation, interpolation
-- `mulle-frame`: Geometry-bitmap integration
-- `mulle-geometry`: Core 2D geometric primitives
-- `mulle-layout`: Rectangle layout system
-- `mulle-path`: Vector path system with winding and interpolation
-- `mulle-quadtree`: Spatial indexing
-- `mulle-fparray`: Float/point array utilities
-- `mulle-hexcolor`: Hex color parsing (used by mulle-color)
+- `mulle-bitmap` (src/mulle-bitmap): Bitmap and pixel buffer management
+- `mulle-color` (src/mulle-color): Color creation, manipulation, interpolation
+- `mulle-frame` (src/mulle-frame): Geometry-bitmap integration (type conversion)
+- `mulle-geometry` (src/mulle-geometry): Core 2D geometric primitives
+- `mulle-layout` (src/mulle-layout): Rectangle layout system
+- `mulle-path` (src/mulle-path): Vector path system with winding and interpolation
+- `mulle-quadtree` (src/mulle-quadtree): Spatial indexing
+- `mulle-fparray` (src/mulle-fparray): Float/point array utilities
+- `mulle-hexcolor` (src/mulle-hexcolor): Hex color parsing (from `mulle-c` project, used by `mulle-color`)
 
 **Third-Party Code** (embedded):
 - `stb_image.h`: Image loading (public domain)
@@ -992,3 +1075,8 @@ void   layout_button_row( void)
 - Depends on: `mulle-core` (foundational layer)
 - Depended on by: Higher-level graphics and UI frameworks
 - Peer libraries: None currently separate (all amalgamated)
+
+## 8. Version Information
+
+- Version: 0.7.56 (`MULLE__GFX_VERSION`)
+- Query: `unsigned int mulle_gfx_get_version_major(void)`, `mulle_gfx_get_version_minor(void)`, `mulle_gfx_get_version_patch(void)`, `uint32_t mulle_gfx_get_version(void)`
