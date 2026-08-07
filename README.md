@@ -95,6 +95,49 @@ and [mulle-atexit](//github.com/mulle-core/mulle-atexit) and
 [mulle-testallocator](//github.com/mulle-core/mulle-testallocator). If you
 add these libraries, it is important that mulle-core is added before them.
 
+### Add as subproject with cmake and git
+
+Add [mulle-core](//github.com/mulle-core/mulle-core) and
+[mulle-core-all-load](//github.com/mulle-core/mulle-core-all-load) as git
+submodules:
+
+``` bash
+git submodule add https://github.com/mulle-core/mulle-core.git mulle-core
+git submodule add https://github.com/mulle-core/mulle-core-all-load.git mulle-core-all-load
+git submodule update --init
+```
+
+Add this to your `CMakeLists.txt`:
+
+``` cmake
+add_subdirectory( mulle-core)
+add_subdirectory( mulle-core-all-load)
+target_link_libraries( ${PROJECT_NAME} PRIVATE mulle-core-all-load)
+```
+
+`add_subdirectory( mulle-core)` must come **before**
+`add_subdirectory( mulle-core-all-load)`, because mulle-core-all-load depends on
+the `mulle-core` target and its headers.
+
+mulle-core-all-load is a **force-linkable** initialization library: it registers
+`atinit`/`atexit` callbacks that must end up in your binary even if no symbol of
+the library is referenced directly. The target created by `add_subdirectory`
+carries the necessary `INTERFACE` force-link options, so the
+`target_link_libraries( ${PROJECT_NAME} PRIVATE mulle-core-all-load)` above is
+sufficient. When linking mulle-core-all-load as an installed static library
+instead, force-link it explicitly:
+
+``` sh
+# Linux (GCC/Clang)
+-Wl,--whole-archive -lmulle-core-all-load -Wl,--no-whole-archive
+
+# macOS
+-force_load libmulle-core-all-load.a
+
+# Windows (MSVC)
+/WHOLEARCHIVE:mulle-core-all-load.lib
+```
+
 ## Install
 
 ### Install with mulle-sde
