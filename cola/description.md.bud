@@ -3,7 +3,7 @@ This is an almagamation of [mulle-gfx](//github.com/mulle-gfx) except
 
 The advantages of using **mulle-gfx** are:
 
-* compiles faster than two dozens of individual projects
+* compiles faster than the individual component projects
 * you only need to link against one library file
 * `#include` statements may remain unchanged or simplify to `#include <mulle-gfx/mulle-gfx.h>`
 

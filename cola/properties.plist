@@ -1,7 +1,7 @@
 {
    project =
    {
-      description="";
+      description="🧰 The amalgamated mulle-gfx libraries";
       domain="github";
       language="c";
       dialect="c";
@@ -32,9 +32,9 @@
    amalgamated =
    (
       {
-         description="👾 mulle-bitmap describes and handles... bitmaps";
+         description="👾 Integer-based bitmap handling";
          domain="clib";
-         name="src/mulle-bitmap";
+         name="mulle-gfx/mulle-bitmap";
          repo="mulle-bitmap";
          url="https://github.com/mulle-gfx/mulle-bitmap";
          user="mulle-gfx";
@@ -42,7 +42,7 @@
       {
          description="💺 mulle-frame combines mulle-geometry with mulle-bitmap";
          domain="clib";
-         name="src/mulle-frame";
+         name="mulle-gfx/mulle-frame";
          repo="mulle-frame";
          url="https://github.com/mulle-gfx/mulle-frame";
          user="mulle-gfx";
@@ -50,7 +50,7 @@
       {
          description="🔭 Basic geometric types";
          domain="clib";
-         name="src/mulle-geometry";
+         name="mulle-gfx/mulle-geometry";
          repo="mulle-geometry";
          url="https://github.com/mulle-gfx/mulle-geometry";
          user="mulle-gfx";
@@ -58,7 +58,7 @@
       {
          description="📏 Rectangle geometry and manual layouting";
          domain="clib";
-         name="src/mulle-layout";
+         name="mulle-gfx/mulle-layout";
          repo="mulle-layout";
          url="https://github.com/mulle-gfx/mulle-layout";
          user="mulle-gfx";
@@ -66,15 +66,15 @@
       {
          description="🌴 mulle-quadtree for tracking rectangles";
          domain="clib";
-         name="src/mulle-quadtree";
+         name="mulle-gfx/mulle-quadtree";
          repo="mulle-quadtree";
          url="https://github.com/mulle-gfx/mulle-quadtree";
          user="mulle-gfx";
       },
       {
-         description="🛸 mulle-fparray does something";
+         description="🛸 A typed, growable array of floats";
          domain="clib";
-         name="src/mulle-fparray";
+         name="mulle-gfx/mulle-fparray";
          repo="mulle-fparray";
          url="https://github.com/mulle-gfx/mulle-fparray";
          user="mulle-gfx";
@@ -82,7 +82,7 @@
       {
          description="🌈 mulle-hexcolor converts between color models";
          domain="clib";
-         name="src/mulle-hexcolor";
+         name="mulle-gfx/mulle-hexcolor";
          repo="mulle-hexcolor";
          url="https://github.com/mulle-c/mulle-hexcolor";
          user="mulle-c";
@@ -90,7 +90,7 @@
       {
          description="🌀 mulle-path provides arbitrary vector paths";
          domain="clib";
-         name="src/mulle-path";
+         name="mulle-gfx/mulle-path";
          repo="mulle-path@*";
          url="https://github.com/mulle-gfx/mulle-path@*";
          user="mulle-gfx";
@@ -98,7 +98,7 @@
       {
          description="🌈 mulle-color converts between color models";
          domain="clib";
-         name="src/mulle-color";
+         name="mulle-gfx/mulle-color";
          repo="mulle-color@*";
          url="https://github.com/mulle-gfx/mulle-color@*";
          user="mulle-gfx";

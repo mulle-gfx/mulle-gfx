@@ -1,13 +1,13 @@
 # mulle-gfx
 
-#### 
+#### 🧰 The amalgamated mulle-gfx libraries
 
 This is an almagamation of [mulle-gfx](//github.com/mulle-gfx) except
 [mulle-color](//github.com/mulle-gfx/mulle-color) which needs special treatment.
 
 The advantages of using **mulle-gfx** are:
 
-* compiles faster than two dozens of individual projects
+* compiles faster than the individual component projects
 * you only need to link against one library file
 * `#include` statements may remain unchanged or simplify to `#include <mulle-gfx/mulle-gfx.h>`
 
@@ -21,6 +21,29 @@ The advantages of using **mulle-gfx** are:
 
 
 
+## Documentation & Guides
+
+* [API Summary](asset/dox/api/toc)
+* [Coder Guide](asset/howto/coder/mulle-gfx)
+* [Debugger Guide](asset/howto/debugger/mulle-gfx)
+* [Verifier Guide](asset/howto/verifier/mulle-gfx)
+
+## Usage
+
+One header, one library to link — the whole [mulle-gfx](//github.com/mulle-gfx)
+family becomes available, and existing includes keep working:
+
+``` c
+#include <mulle-gfx/mulle-gfx.h>
+
+int  main( void)
+{
+   CGPoint     p = CGPointMakeWithPolarPoint( CAPolarPointMakeWithRotation( 50.0, 0.125));
+   CGColor     c = CGColorMakeWithHSVA( 0.6f, 1.0f, 1.0f, 1.0f);
+   CGHexColor  h = CGColorGetHexColor( c);
+   return( 0);
+}
+```
 
 
 ### You are here
@@ -36,7 +59,7 @@ Add another constituent to the amalgamation with:
 ``` bash
 mulle-sde dependency add --amalgamated \
                          --fetchoptions "clibmode=copy" \
-                         --address src/mulle-hexcolor \
+                         --address mulle-gfx/mulle-hexcolor \
                          clib:mulle-gfx/mulle-hexcolor
 ```
 
@@ -48,9 +71,9 @@ Then edit `mulle-gfx.h` and add the envelope header to the others.
 | Constituent                                  | Description
 |----------------------------------------------|-----------------------
 | [mulle-hexcolor](https://github.com/mulle-c/mulle-hexcolor) | 🌈 mulle-hexcolor converts between color models
-| [mulle-bitmap](https://github.com/mulle-gfx/mulle-bitmap) | 👾 mulle-bitmap describes and handles... bitmaps
+| [mulle-bitmap](https://github.com/mulle-gfx/mulle-bitmap) | 👾 Integer-based bitmap handling
 | [mulle-color](https://github.com/mulle-gfx/mulle-color) | 🌈 mulle-color converts between color models
-| [mulle-fparray](https://github.com/mulle-gfx/mulle-fparray) | 🛸 mulle-fparray does something
+| [mulle-fparray](https://github.com/mulle-gfx/mulle-fparray) | 🛸 A typed, growable array of floats
 | [mulle-frame](https://github.com/mulle-gfx/mulle-frame) | 💺 mulle-frame combines mulle-geometry with mulle-bitmap
 | [mulle-geometry](https://github.com/mulle-gfx/mulle-geometry) | 🔭 Basic geometric types
 | [mulle-layout](https://github.com/mulle-gfx/mulle-layout) | 📏 Rectangle geometry and manual layouting

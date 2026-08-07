@@ -18,16 +18,16 @@ mulle-sde code search mulle_quadtree_insert
 
 - `README.md`
 - `asset/dox/TOC.md`
-- `src/mulle-gfx.h`
-- `src/mulle-geometry/CGGeometry.h`
-- `src/mulle-path/CGPath.h`
-- `src/mulle-bitmap/CGBitmap.h`
-- `src/mulle-frame/CGFrame.h`
-- `src/mulle-color/CGColor.h`
-- `src/mulle-hexcolor/CGHexColor.h`
-- `src/mulle-layout/MulleLayout.h`
-- `src/mulle-layout/MulleGrid.h`
-- `src/mulle-quadtree/mulle-quadtree.h`
+- `mulle-gfx/mulle-gfx.h`
+- `mulle-gfx/mulle-geometry/CGGeometry.h`
+- `mulle-gfx/mulle-path/CGPath.h`
+- `mulle-gfx/mulle-bitmap/CGBitmap.h`
+- `mulle-gfx/mulle-frame/CGFrame.h`
+- `mulle-gfx/mulle-color/CGColor.h`
+- `mulle-gfx/mulle-hexcolor/CGHexColor.h`
+- `mulle-gfx/mulle-layout/MulleLayout.h`
+- `mulle-gfx/mulle-layout/MulleGrid.h`
+- `mulle-gfx/mulle-quadtree/mulle-quadtree.h`
 - `test/README.md`
 - `test/10-first/hello.c`
 - `test/80-package/main.c`
@@ -36,10 +36,10 @@ mulle-sde code search mulle_quadtree_insert
 
 | When you are debugging... | Start with | Local rule |
 | --- | --- | --- |
-| umbrella include, version, or link smoke | `src/mulle-gfx.h`, `test/10-first/hello.c`, `test/80-package/main.c` | The checked tests are shallow: one include/link smoke test and one typed `CAQuadraticBezier` smoke test. |
-| geometry math or path fill/interpolation | `src/mulle-geometry/CGGeometry.h`, `src/mulle-path/CGPath.h` | Coordinates are screen-style Y-down, positive rotation is clockwise, and holes are explicit closed subpaths only. |
-| bitmap/frame/color mismatches | `src/mulle-bitmap/CGBitmap.h`, `src/mulle-frame/CGFrame.h`, `src/mulle-color/CGColor.h`, `src/mulle-hexcolor/CGHexColor.h` | Sizes are pixels, stride is bytes, conversion allocates, pixel ratio comes from framebuffer-vs-frame size, and float colors assert on `0..1`. |
-| row/grid packing or hit-testing | `src/mulle-layout/MulleLayout.h`, `src/mulle-layout/MulleGrid.h`, `src/mulle-quadtree/mulle-quadtree.h` | `CGRectNull` is the local failure sentinel for layout/grid setup, and quadtree payload/world-rect correctness stays with the caller. |
+| umbrella include, version, or link smoke | `mulle-gfx/mulle-gfx.h`, `test/10-first/hello.c`, `test/80-package/main.c` | The checked tests are shallow: one include/link smoke test and one typed `CAQuadraticBezier` smoke test. |
+| geometry math or path fill/interpolation | `mulle-gfx/mulle-geometry/CGGeometry.h`, `mulle-gfx/mulle-path/CGPath.h` | Coordinates are screen-style Y-down, positive rotation is clockwise, and holes are explicit closed subpaths only. |
+| bitmap/frame/color mismatches | `mulle-gfx/mulle-bitmap/CGBitmap.h`, `mulle-gfx/mulle-frame/CGFrame.h`, `mulle-gfx/mulle-color/CGColor.h`, `mulle-gfx/mulle-hexcolor/CGHexColor.h` | Sizes are pixels, stride is bytes, conversion allocates, pixel ratio comes from framebuffer-vs-frame size, and float colors assert on `0..1`. |
+| row/grid packing or hit-testing | `mulle-gfx/mulle-layout/MulleLayout.h`, `mulle-gfx/mulle-layout/MulleGrid.h`, `mulle-gfx/mulle-quadtree/mulle-quadtree.h` | `CGRectNull` is the local failure sentinel for layout/grid setup, and quadtree payload/world-rect correctness stays with the caller. |
 
 ## Local workflow
 

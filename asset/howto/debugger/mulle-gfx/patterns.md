@@ -12,12 +12,12 @@ mulle-sde test run test/10-first/hello.c
 mulle-sde test run test/80-package/main.c
 ```
 
-If the first passes and the second fails, inspect the exported family header from `src/mulle-gfx.h` before chasing build-system noise.
+If the first passes and the second fails, inspect the exported family header from `mulle-gfx/mulle-gfx.h` before chasing build-system noise.
 
 ## Reduce path bugs to one closed contour
 
-- Rebuild the repro around the `src/mulle-path/CGPath.h` contract: `CGPathMoveToPoint`, geometry commands, `CGPathCloseSubpath`, then `CGPathSetSubpathFillStyle` only for holes.
-- When rotation, normals, or fill containment look mirrored, debug with the screen-coordinate assumption from `src/mulle-geometry/CGGeometry.h`: Y grows downward and positive rotation is clockwise.
+- Rebuild the repro around the `mulle-gfx/mulle-path/CGPath.h` contract: `CGPathMoveToPoint`, geometry commands, `CGPathCloseSubpath`, then `CGPathSetSubpathFillStyle` only for holes.
+- When rotation, normals, or fill containment look mirrored, debug with the screen-coordinate assumption from `mulle-gfx/mulle-geometry/CGGeometry.h`: Y grows downward and positive rotation is clockwise.
 - Prefer the path API the header calls out as easier to reason about: `CGPathAddArcWithCenter`.
 
 ```c
@@ -35,9 +35,9 @@ When a fill bug disappears after removing `CGPathSetSubpathFillStyle`, the usual
 
 ## Inspect bitmap metadata before pixels
 
-- Debug `struct CGBitmapInfo` first in `src/mulle-bitmap/CGBitmap.h`: width/height are pixels, stride is bytes, and `CGBitmapNeedsConversion` is the cheap gate before `CGBitmapConvert`.
+- Debug `struct CGBitmapInfo` first in `mulle-gfx/mulle-bitmap/CGBitmap.h`: width/height are pixels, stride is bytes, and `CGBitmapNeedsConversion` is the cheap gate before `CGBitmapConvert`.
 - Treat `allocator == NULL` as borrowed storage; freeing only happens for owned bitmaps.
-- For size mismatches, inspect `src/mulle-frame/CGFrame.h` alongside the bitmap: `CGWindowInfoSFMake` derives `pixelRatio` from framebuffer width versus frame width.
+- For size mismatches, inspect `mulle-gfx/mulle-frame/CGFrame.h` alongside the bitmap: `CGWindowInfoSFMake` derives `pixelRatio` from framebuffer width versus frame width.
 - For color corruption, check whether the input is float `CGColor` (`0..1` asserts) or packed `CGHexColor` (`RRGGBBAA`).
 
 ```c
@@ -57,9 +57,9 @@ If a converted image later double-frees or leaks, the first thing to check is wh
 
 ## Treat `CGRectNull` and zero returns as contract failures
 
-- `MulleLayoutAddToRow` in `src/mulle-layout/MulleLayout.h` returns `CGRectNull` when the item does not fit; move to a new row or switch to `MulleLayoutAddToRowWithOverflow` for the repro.
-- `MulleGridConstruct` in `src/mulle-layout/MulleGrid.h` nulls `canvas` when the grid can not be derived and verified from the provided rows/columns/item size.
-- `mulle_quadtree_insert` in `src/mulle-quadtree/mulle-quadtree.h` returns `0` when the rect does not intersect the world rect at all.
+- `MulleLayoutAddToRow` in `mulle-gfx/mulle-layout/MulleLayout.h` returns `CGRectNull` when the item does not fit; move to a new row or switch to `MulleLayoutAddToRowWithOverflow` for the repro.
+- `MulleGridConstruct` in `mulle-gfx/mulle-layout/MulleGrid.h` nulls `canvas` when the grid can not be derived and verified from the provided rows/columns/item size.
+- `mulle_quadtree_insert` in `mulle-gfx/mulle-quadtree/mulle-quadtree.h` returns `0` when the rect does not intersect the world rect at all.
 
 ```c
 rect = MulleLayoutAddToRow( &layout, size, margins);

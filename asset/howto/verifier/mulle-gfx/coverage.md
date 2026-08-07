@@ -7,10 +7,10 @@
 | --- | --- | --- |
 | umbrella include/link smoke | `test/10-first/hello.c`, `test/10-first/hello.stdout` | `#include <mulle-gfx/mulle-gfx.h>` still compiles, links, and runs a trivial program. |
 | package consumer smoke | `test/80-package/CMakeLists.txt`, `test/80-package/run-test`, `test/80-package/main.c` | A consumer-style CMake build can reach one concrete exported geometry symbol through the package path. |
-| geometry/path semantics | `src/mulle-geometry/CGGeometry.h`, `src/mulle-path/CGPath.h` | In this repo, most verification is still header-contract based, not demo/test based. |
-| bitmap/frame/color/hexcolor semantics | `src/mulle-bitmap/CGBitmap.h`, `src/mulle-frame/CGFrame.h`, `src/mulle-color/CGColor.h`, `src/mulle-hexcolor/CGHexColor.h` | No observed dedicated semantic test coverage here. |
-| layout/grid/quadtree semantics | `src/mulle-layout/MulleLayout.h`, `src/mulle-layout/MulleGrid.h`, `src/mulle-quadtree/mulle-quadtree.h` | Mostly header-driven verification. |
-| fparray export | `src/mulle-fparray/mulle-fparray.h`, `src/mulle-gfx.h` | Exported from the umbrella, but no observed dedicated smoke test or example uses it. |
+| geometry/path semantics | `mulle-gfx/mulle-geometry/CGGeometry.h`, `mulle-gfx/mulle-path/CGPath.h` | In this repo, most verification is still header-contract based, not demo/test based. |
+| bitmap/frame/color/hexcolor semantics | `mulle-gfx/mulle-bitmap/CGBitmap.h`, `mulle-gfx/mulle-frame/CGFrame.h`, `mulle-gfx/mulle-color/CGColor.h`, `mulle-gfx/mulle-hexcolor/CGHexColor.h` | No observed dedicated semantic test coverage here. |
+| layout/grid/quadtree semantics | `mulle-gfx/mulle-layout/MulleLayout.h`, `mulle-gfx/mulle-layout/MulleGrid.h`, `mulle-gfx/mulle-quadtree/mulle-quadtree.h` | Mostly header-driven verification. |
+| fparray export | `mulle-gfx/mulle-fparray/mulle-fparray.h`, `mulle-gfx/mulle-gfx.h` | Exported from the umbrella, but no observed dedicated smoke test or example uses it. |
 
 ## Practical workflow
 

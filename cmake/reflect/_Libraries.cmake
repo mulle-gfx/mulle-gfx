@@ -22,9 +22,17 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
       list( APPEND OS_SPECIFIC_LIBRARIES "m")
    else()
       if( NOT MATH_LIBRARY)
-         find_library( MATH_LIBRARY NAMES
-            m
-         )
+         foreach( _TMP_MATH_LIBRARY_TARGET m MATH_LIBRARY)
+            if( TARGET ${_TMP_MATH_LIBRARY_TARGET})
+               set( MATH_LIBRARY ${_TMP_MATH_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT MATH_LIBRARY)
+            find_library( MATH_LIBRARY NAMES
+               m
+            )
+         endif()
          message( STATUS "MATH_LIBRARY is ${MATH_LIBRARY}")
          #
          # The order looks ascending, but due to the way this file is read
@@ -57,9 +65,17 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
       list( APPEND OS_SPECIFIC_LIBRARIES "z")
    else()
       if( NOT Z_LIBRARY)
-         find_library( Z_LIBRARY NAMES
-            z
-         )
+         foreach( _TMP_Z_LIBRARY_TARGET z Z_LIBRARY)
+            if( TARGET ${_TMP_Z_LIBRARY_TARGET})
+               set( Z_LIBRARY ${_TMP_Z_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT Z_LIBRARY)
+            find_library( Z_LIBRARY NAMES
+               z
+            )
+         endif()
          message( STATUS "Z_LIBRARY is ${Z_LIBRARY}")
          #
          # The order looks ascending, but due to the way this file is read

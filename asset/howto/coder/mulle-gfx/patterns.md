@@ -74,7 +74,7 @@ if( CGBitmapNeedsConversion( srcImage, CGBitmapInfoMakeWH( 128, 128, 0, CGBitmap
 
 - `CGColor` is a value type (16-byte struct), not a pointer. Copy by assignment, not by reference.
 - All component values are in the `[0,1]` float range; the `Make` functions assert on out-of-range input.
-- Use named color functions (`CGColorMakeRed()`, `CGColorMakeWhite()`, etc.) in `src/mulle-color/CGColorConstants.h` for readability.
+- Use named color functions (`CGColorMakeRed()`, `CGColorMakeWhite()`, etc.) in `mulle-gfx/mulle-color/CGColorConstants.h` for readability.
 - Use `CGColorDim` / `CGColorLighten` / `CGColorDesaturate` for HSBA adjustments. These operate in HSBA space internally but accept and return RGBA.
 
 ```c
@@ -105,7 +105,7 @@ current = CGColorAddDiff( current, diff);
 ## Use easing functions for animation
 
 - `CATweenFunction` is a function pointer `CGFloat (*)(struct CACubic *q, CGFloat t)`.
-- Predefined Penner-style functions live in `src/mulle-geometry/CACubic.h`.
+- Predefined Penner-style functions live in `mulle-gfx/mulle-geometry/CACubic.h`.
 - Pass `NULL` for the `CACubic` parameter when using the fixed-parameter variants.
 
 ```c

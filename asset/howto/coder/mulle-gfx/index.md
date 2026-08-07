@@ -19,19 +19,19 @@ mulle-sde api apropos bitmap path layout quadtree color easing
 
 - `README.md`
 - `asset/dox/TOC.md`
-- `src/mulle-gfx.h`
-- `src/mulle-geometry/CGGeometry.h`
-- `src/mulle-geometry/CAQuadratic.h`
-- `src/mulle-geometry/CACubic.h`
-- `src/mulle-geometry/CAAngle.h`
-- `src/mulle-path/CGPath.h`
-- `src/mulle-bitmap/CGBitmap.h`
-- `src/mulle-frame/CGFrame.h`
-- `src/mulle-color/CGColor.h`
-- `src/mulle-hexcolor/CGHexColor.h`
-- `src/mulle-layout/MulleLayout.h`
-- `src/mulle-layout/MulleGrid.h`
-- `src/mulle-quadtree/mulle-quadtree.h`
+- `mulle-gfx/mulle-gfx.h`
+- `mulle-gfx/mulle-geometry/CGGeometry.h`
+- `mulle-gfx/mulle-geometry/CAQuadratic.h`
+- `mulle-gfx/mulle-geometry/CACubic.h`
+- `mulle-gfx/mulle-geometry/CAAngle.h`
+- `mulle-gfx/mulle-path/CGPath.h`
+- `mulle-gfx/mulle-bitmap/CGBitmap.h`
+- `mulle-gfx/mulle-frame/CGFrame.h`
+- `mulle-gfx/mulle-color/CGColor.h`
+- `mulle-gfx/mulle-hexcolor/CGHexColor.h`
+- `mulle-gfx/mulle-layout/MulleLayout.h`
+- `mulle-gfx/mulle-layout/MulleGrid.h`
+- `mulle-gfx/mulle-quadtree/mulle-quadtree.h`
 - `test/README.md`
 - `test/10-first/hello.c`
 - `test/80-package/main.c`
@@ -40,11 +40,11 @@ mulle-sde api apropos bitmap path layout quadtree color easing
 
 | When you are... | Start with | Local rule |
 | --- | --- | --- |
-| doing scalar or point math, easing, or angle/rotation work | `src/mulle-geometry/CGGeometry.h`, `src/mulle-geometry/CAQuadratic.h`, `src/mulle-geometry/CACubic.h`, `src/mulle-geometry/CAAngle.h` | Geometry is screen-oriented (Y-down, CW positive). `CAAngle` origin is east; `CARotation` origin is north. Predefined Penner easing functions in `CACubic.h`. |
-| authoring reusable vector shapes | `src/mulle-path/CGPath.h` | Treat holes as explicit subpaths; solids are the default. |
-| moving pixel buffers or color values around | `src/mulle-bitmap/CGBitmap.h`, `src/mulle-frame/CGFrame.h`, `src/mulle-color/CGColor.h` | Pixel sizes are integer/pixel based, stride is bytes, and conversion allocates fresh storage. |
-| packing rectangles into rows or grids | `src/mulle-layout/MulleLayout.h`, `src/mulle-layout/MulleGrid.h` | Layout is manual packing, not a constraint solver. |
-| indexing rectangles for hit-testing | `src/mulle-quadtree/mulle-quadtree.h` | Quadtree payload lifetime stays with the caller. |
+| doing scalar or point math, easing, or angle/rotation work | `mulle-gfx/mulle-geometry/CGGeometry.h`, `mulle-gfx/mulle-geometry/CAQuadratic.h`, `mulle-gfx/mulle-geometry/CACubic.h`, `mulle-gfx/mulle-geometry/CAAngle.h` | Geometry is screen-oriented (Y-down, CW positive). `CAAngle` origin is east; `CARotation` origin is north. Predefined Penner easing functions in `CACubic.h`. |
+| authoring reusable vector shapes | `mulle-gfx/mulle-path/CGPath.h` | Treat holes as explicit subpaths; solids are the default. |
+| moving pixel buffers or color values around | `mulle-gfx/mulle-bitmap/CGBitmap.h`, `mulle-gfx/mulle-frame/CGFrame.h`, `mulle-gfx/mulle-color/CGColor.h` | Pixel sizes are integer/pixel based, stride is bytes, and conversion allocates fresh storage. |
+| packing rectangles into rows or grids | `mulle-gfx/mulle-layout/MulleLayout.h`, `mulle-gfx/mulle-layout/MulleGrid.h` | Layout is manual packing, not a constraint solver. |
+| indexing rectangles for hit-testing | `mulle-gfx/mulle-quadtree/mulle-quadtree.h` | Quadtree payload lifetime stays with the caller. |
 
 ## Local workflow
 

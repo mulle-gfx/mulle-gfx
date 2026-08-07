@@ -1,10 +1,10 @@
 #
 # You rarely need to edit this file. To add or remove files in your
-# project edit the "src" folders contents and run `mulle-sde reflect`
+# project edit the "mulle-gfx" folders contents and run `mulle-sde reflect`
 #
 #
 # A convenient way to add a new source file is:
-#    mulle-sde add src/foo.c
+#    mulle-sde add mulle-gfx/foo.c
 #
 cmake_minimum_required( VERSION 3.15...99.99)
 
@@ -27,7 +27,7 @@ include( IDESupport OPTIONAL)
 
 if( NOT CACHE{SUB_PROJECT_NAMES})
    unset( SUB_PROJECT_NAMES)
-   file( GLOB SUB_PROJECT_PATHS src/mulle-*)
+   file( GLOB SUB_PROJECT_PATHS mulle-gfx/mulle-*)
 
    foreach( SUB_PROJECT_PATH ${SUB_PROJECT_PATHS})
       if( IS_DIRECTORY "${SUB_PROJECT_PATH}")
@@ -68,10 +68,10 @@ if( HEADER_PHASE)
    #
    # TODO: maybe needs own library ? :)
    #
-   list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image.h")
-   list( REMOVE_ITEM REMAINING_HEADER "src/mulle-bitmap/stb_image_resize2.h")
-   install( FILES "src/mulle-bitmap/stb_image.h" DESTINATION "include")
-   install( FILES "src/mulle-bitmap/stb_image_resize2.h" DESTINATION "include")
+   list( REMOVE_ITEM REMAINING_HEADER "mulle-gfx/mulle-bitmap/stb_image.h")
+   list( REMOVE_ITEM REMAINING_HEADER "mulle-gfx/mulle-bitmap/stb_image_resize2.h")
+   install( FILES "mulle-gfx/mulle-bitmap/stb_image.h" DESTINATION "include")
+   install( FILES "mulle-gfx/mulle-bitmap/stb_image_resize2.h" DESTINATION "include")
 
    install( FILES ${REMAINING_HEADER} DESTINATION "include/${PROJECT_NAME}")
    install( FILES ${INSTALL_CMAKE_INCLUDES} DESTINATION "include/${PROJECT_NAME}/cmake")
@@ -97,6 +97,28 @@ if( LINK_PHASE)
 endif()
 
 include( InstallLibrary)
+
+# Install the API TOC of each constituent library.
+# clib flattens paths to basename, so "asset/dox/api/toc/index.md" arrives as
+# "mulle-gfx/<name>/index.md" and legacy "asset/dox/TOC.md" as "mulle-gfx/<name>/TOC.md".
+# Always install into the canonical path mulle-sde api expects.
+if( LINK_PHASE)
+   foreach( SUB_PROJECT_NAME ${SUB_PROJECT_NAMES})
+      set( SUB_ASSETS_TOC "${CMAKE_CURRENT_SOURCE_DIR}/mulle-gfx/${SUB_PROJECT_NAME}/index.md")
+      if( NOT EXISTS "${SUB_ASSETS_TOC}")
+         set( SUB_ASSETS_TOC "${CMAKE_CURRENT_SOURCE_DIR}/mulle-gfx/${SUB_PROJECT_NAME}/TOC.md")
+      endif()
+      if( EXISTS "${SUB_ASSETS_TOC}")
+         message( STATUS "Installing API TOC from ${SUB_PROJECT_NAME}")
+         install( FILES "${SUB_ASSETS_TOC}"
+                  DESTINATION "share/${SUB_PROJECT_NAME}/dox/api/toc"
+                  RENAME "index.md"
+                  PERMISSIONS OWNER_WRITE OWNER_READ
+                              GROUP_READ
+                              WORLD_READ)
+      endif()
+   endforeach()
+endif()
 
 if( LINK_PHASE)
    include( InstallCMakeInclude)

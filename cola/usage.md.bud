@@ -1,0 +1,16 @@
+## Usage
+
+One header, one library to link — the whole [mulle-gfx](//github.com/mulle-gfx)
+family becomes available, and existing includes keep working:
+
+``` c
+#include <mulle-gfx/mulle-gfx.h>
+
+int  main( void)
+{
+   CGPoint     p = CGPointMakeWithPolarPoint( CAPolarPointMakeWithRotation( 50.0, 0.125));
+   CGColor     c = CGColorMakeWithHSVA( 0.6f, 1.0f, 1.0f, 1.0f);
+   CGHexColor  h = CGColorGetHexColor( c);
+   return( 0);
+}
+```

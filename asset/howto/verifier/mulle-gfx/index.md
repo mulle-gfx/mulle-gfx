@@ -19,17 +19,17 @@ mulle-sde api apropos geometry bitmap path layout quadtree color
 
 - `README.md`
 - `asset/dox/TOC.md`
-- `src/mulle-gfx.h`
-- `src/mulle-geometry/CGGeometry.h`
-- `src/mulle-path/CGPath.h`
-- `src/mulle-bitmap/CGBitmap.h`
-- `src/mulle-frame/CGFrame.h`
-- `src/mulle-color/CGColor.h`
-- `src/mulle-hexcolor/CGHexColor.h`
-- `src/mulle-layout/MulleLayout.h`
-- `src/mulle-layout/MulleGrid.h`
-- `src/mulle-quadtree/mulle-quadtree.h`
-- `src/mulle-fparray/mulle-fparray.h`
+- `mulle-gfx/mulle-gfx.h`
+- `mulle-gfx/mulle-geometry/CGGeometry.h`
+- `mulle-gfx/mulle-path/CGPath.h`
+- `mulle-gfx/mulle-bitmap/CGBitmap.h`
+- `mulle-gfx/mulle-frame/CGFrame.h`
+- `mulle-gfx/mulle-color/CGColor.h`
+- `mulle-gfx/mulle-hexcolor/CGHexColor.h`
+- `mulle-gfx/mulle-layout/MulleLayout.h`
+- `mulle-gfx/mulle-layout/MulleGrid.h`
+- `mulle-gfx/mulle-quadtree/mulle-quadtree.h`
+- `mulle-gfx/mulle-fparray/mulle-fparray.h`
 - `test/README.md`
 - `test/10-first/hello.c`
 - `test/10-first/hello.stdout`
@@ -43,11 +43,11 @@ mulle-sde api apropos geometry bitmap path layout quadtree color
 
 | When you are verifying... | Start with | Local rule |
 | --- | --- | --- |
-| umbrella include, version, or install/export breakage | `src/mulle-gfx.h`, `test/10-first/hello.c` | The public umbrella is a fan-in header plus version helpers; the checked smoke test only proves include/link, not graphics semantics. |
-| geometry or path behavior | `src/mulle-geometry/CGGeometry.h`, `src/mulle-path/CGPath.h`, `test/80-package/main.c` | Screen coordinates are Y-down, positive rotation is clockwise, and hole handling is explicit closed-subpath metadata. |
-| bitmap, frame, color, or hex color behavior | `src/mulle-bitmap/CGBitmap.h`, `src/mulle-frame/CGFrame.h`, `src/mulle-color/CGColor.h`, `src/mulle-hexcolor/CGHexColor.h` | Verify pixels vs bytes, flipped encodings, pixel-ratio derivation, and normalized `0..1` color preconditions before blaming rendering math. |
-| layout, grid, or quadtree behavior | `src/mulle-layout/MulleLayout.h`, `src/mulle-layout/MulleGrid.h`, `src/mulle-quadtree/mulle-quadtree.h` | `CGRectNull` and `0` returns are deliberate failure sentinels; duplicates and payload lifetime stay with the caller. |
-| export-only family coverage gaps | `src/mulle-fparray/mulle-fparray.h`, `src/mulle-gfx.h` | `mulle-fparray` is exported by the umbrella but has no observed dedicated test/demo here, so call out manual header-based verification if you touch it. |
+| umbrella include, version, or install/export breakage | `mulle-gfx/mulle-gfx.h`, `test/10-first/hello.c` | The public umbrella is a fan-in header plus version helpers; the checked smoke test only proves include/link, not graphics semantics. |
+| geometry or path behavior | `mulle-gfx/mulle-geometry/CGGeometry.h`, `mulle-gfx/mulle-path/CGPath.h`, `test/80-package/main.c` | Screen coordinates are Y-down, positive rotation is clockwise, and hole handling is explicit closed-subpath metadata. |
+| bitmap, frame, color, or hex color behavior | `mulle-gfx/mulle-bitmap/CGBitmap.h`, `mulle-gfx/mulle-frame/CGFrame.h`, `mulle-gfx/mulle-color/CGColor.h`, `mulle-gfx/mulle-hexcolor/CGHexColor.h` | Verify pixels vs bytes, flipped encodings, pixel-ratio derivation, and normalized `0..1` color preconditions before blaming rendering math. |
+| layout, grid, or quadtree behavior | `mulle-gfx/mulle-layout/MulleLayout.h`, `mulle-gfx/mulle-layout/MulleGrid.h`, `mulle-gfx/mulle-quadtree/mulle-quadtree.h` | `CGRectNull` and `0` returns are deliberate failure sentinels; duplicates and payload lifetime stay with the caller. |
+| export-only family coverage gaps | `mulle-gfx/mulle-fparray/mulle-fparray.h`, `mulle-gfx/mulle-gfx.h` | `mulle-fparray` is exported by the umbrella but has no observed dedicated test/demo here, so call out manual header-based verification if you touch it. |
 | package/CMake regressions | `test/80-package/CMakeLists.txt`, `test/80-package/run-test`, `CMakeLists.txt`, `cmake/InstallCMakeInclude.cmake` | Current baseline under this repo fails during CMake configure because `cmake/InstallCMakeInclude.cmake` uses `add_custom_command(TARGET ... DEPENDS)`; separate that from graphics API regressions. |
 
 ## Local workflow
