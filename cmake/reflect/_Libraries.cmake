@@ -34,21 +34,19 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
             )
          endif()
          message( STATUS "MATH_LIBRARY is ${MATH_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( MATH_LIBRARY)
+      endif()
+      if( MATH_LIBRARY)
             #
             # Add MATH_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark math no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${MATH_LIBRARY})
+            if( NOT ${MATH_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${MATH_LIBRARY})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark math no-require-link`
-            message( SEND_ERROR "MATH_LIBRARY was not found in m")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark math no-require-link`
+         message( SEND_ERROR "MATH_LIBRARY was not found in m")
       endif()
    endif()
 endif()
@@ -77,21 +75,19 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
             )
          endif()
          message( STATUS "Z_LIBRARY is ${Z_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( Z_LIBRARY)
+      endif()
+      if( Z_LIBRARY)
             #
             # Add Z_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark z no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${Z_LIBRARY})
+            if( NOT ${Z_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${Z_LIBRARY})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark z no-require-link`
-            message( SEND_ERROR "Z_LIBRARY was not found in z")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark z no-require-link`
+         message( SEND_ERROR "Z_LIBRARY was not found in z")
       endif()
    endif()
 endif()

@@ -43,26 +43,99 @@
 #include <stdint.h>
 #include <assert.h>
 
-#include <mulle-dtostr/mulle-dtostr.h>
-
-
 //
-// CSS color number syntax: locale-independent, allows +/-, leading dot (.5),
-// and exponent (1e3) per CSS Syntax Level 3.
+// Self-contained locale-independent float parser for CSS color values.
+// Handles: [+-]? digits? [. digits?] [e [+-]? digits]
+// No locale dependency, no external library needed.
 //
-static inline double   cg__strtod( char *s, char **endp)
+static double   cg__strtod( char *s, char **endp)
 {
-   static struct mulle__strtod_syntax   syntax;
+   char     *p = s;
+   double   sign = 1.0;
+   double   value = 0.0;
+   double   fraction;
+   int      has_digits = 0;
 
-   if( ! syntax.decimal_point)
+   // sign
+   if( *p == '-')
    {
-      syntax = mulle__strtod_syntax_make_css();
-      syntax.exponent[ 0] = 'e';  // CSS Syntax Level 3 allows exponents
+      sign = -1.0;
+      p++;
+   }
+   else if( *p == '+')
+      p++;
+
+   // integer part
+   while( *p >= '0' && *p <= '9')
+   {
+      value = value * 10.0 + (*p - '0');
+      has_digits = 1;
+      p++;
    }
 
-   double   value = 0.0;
-   mulle_strtod_scan( s, MULLE__STRTOD_NUL_TERMINATED, &syntax, &value, endp);
-   return( value);
+   // fractional part
+   if( *p == '.')
+   {
+      p++;
+      fraction = 0.1;
+      while( *p >= '0' && *p <= '9')
+      {
+         value += (*p - '0') * fraction;
+         fraction *= 0.1;
+         has_digits = 1;
+         p++;
+      }
+   }
+
+   // exponent (CSS Syntax Level 3)
+   if( has_digits && (*p == 'e' || *p == 'E'))
+   {
+      char  *e = p + 1;
+      int    exp_sign = 1;
+      int    exp_val  = 0;
+      int    exp_digits = 0;
+
+      if( *e == '-')
+      {
+         exp_sign = -1;
+         e++;
+      }
+      else if( *e == '+')
+         e++;
+
+      while( *e >= '0' && *e <= '9')
+      {
+         exp_val = exp_val * 10 + (*e - '0');
+         exp_digits = 1;
+         e++;
+      }
+
+      if( exp_digits)
+      {
+         int   i;
+
+         p = e;
+         // simple pow10 — CSS exponents are small
+         for( i = 0; i < exp_val; i++)
+         {
+            if( exp_sign > 0)
+               value *= 10.0;
+            else
+               value *= 0.1;
+         }
+      }
+   }
+
+   if( ! has_digits)
+   {
+      if( endp)
+         *endp = s;
+      return( 0.0);
+   }
+
+   if( endp)
+      *endp = p;
+   return( sign * value);
 }
 
 
@@ -161,7 +234,7 @@ static inline int  decode_hsla_array( char *s, float hsla[ 4], unsigned int n)
          {
             hsla[ i] = fmod( hsla[ i], max[ i]);
             if( hsla[ i] < 0.0)
-               hsla[ i] = max[ i] - hsla[ i];
+               hsla[ i] = max[ i] + hsla[ i];
          }
          else
          {

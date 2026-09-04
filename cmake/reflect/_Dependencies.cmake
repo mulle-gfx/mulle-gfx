@@ -62,16 +62,15 @@ else()
          endif()
       endif()
       message( STATUS "MULLE__CORE_LIBRARY is ${MULLE__CORE_LIBRARY}")
-      #
-      # The order looks ascending, but due to the way this file is read
-      # it ends up being descending, which is what we need.
-      #
-      if( MULLE__CORE_LIBRARY)
+   endif()
+   if( MULLE__CORE_LIBRARY)
          #
          # Add MULLE__CORE_LIBRARY to DEPENDENCY_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark mulle-core no-cmake-add`
          #
-         list( APPEND DEPENDENCY_LIBRARIES ${MULLE__CORE_LIBRARY})
+         if( NOT ${MULLE__CORE_LIBRARY} IN_LIST DEPENDENCY_LIBRARIES)
+            list( APPEND DEPENDENCY_LIBRARIES ${MULLE__CORE_LIBRARY})
+         endif()
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -114,14 +113,13 @@ else()
                message( STATUS "${_TMP_MULLE__CORE_DIR} not found")
             endif()
          endforeach()
-      else()
-         # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
-         message( SEND_ERROR "MULLE__CORE_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+   else()
+      # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
+      message( SEND_ERROR "MULLE__CORE_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-core${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-core${MULLE_FALLBACK_LIBRARY_SUFFIX}
 mulle-core")
-      endif()
    endif()
 endif()
 
@@ -192,16 +190,15 @@ else()
          endif()
       endif()
       message( STATUS "ZLIB_LIBRARY is ${ZLIB_LIBRARY}")
-      #
-      # The order looks ascending, but due to the way this file is read
-      # it ends up being descending, which is what we need.
-      #
-      if( ZLIB_LIBRARY)
+   endif()
+   if( ZLIB_LIBRARY)
          #
          # Add ZLIB_LIBRARY to DEPENDENCY_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark zlib no-cmake-add`
          #
-         list( APPEND DEPENDENCY_LIBRARIES ${ZLIB_LIBRARY})
+         if( NOT ${ZLIB_LIBRARY} IN_LIST DEPENDENCY_LIBRARIES)
+            list( APPEND DEPENDENCY_LIBRARIES ${ZLIB_LIBRARY})
+         endif()
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -244,9 +241,9 @@ else()
                message( STATUS "${_TMP_ZLIB_DIR} not found")
             endif()
          endforeach()
-      else()
-         # Disable with: `mulle-sourcetree mark zlib no-require-link`
-         message( SEND_ERROR "ZLIB_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}zd${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+   else()
+      # Disable with: `mulle-sourcetree mark zlib no-require-link`
+      message( SEND_ERROR "ZLIB_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}zd${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_PREFERRED_LIBRARY_PREFIX}zd${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}zd${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}zd${MULLE_FALLBACK_LIBRARY_SUFFIX}
@@ -266,6 +263,5 @@ ${MULLE_PREFERRED_LIBRARY_PREFIX}zlib${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}zlib${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}zlib${MULLE_FALLBACK_LIBRARY_SUFFIX}
 zlib")
-      endif()
    endif()
 endif()
