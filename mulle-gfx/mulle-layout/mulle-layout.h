@@ -42,7 +42,7 @@
 #include "include.h"
 
 
-#define MULLE__LAYOUT_VERSION   ((0 << 20) | (0 << 8) | 2)
+#define MULLE__LAYOUT_VERSION   ((0UL << 20) | (1 << 8) | 0)
 
 #include "_mulle-layout-provide.h"
 
