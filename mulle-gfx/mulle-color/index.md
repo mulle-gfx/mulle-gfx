@@ -44,7 +44,7 @@ This library depends on **mulle-hexcolor** (provides `CGHexColor` type, hex colo
 This is the main public header. Include `<mulle-color/mulle-color.h>` to get all functionality.
 
 ```c
-#define MULLE__COLOR_VERSION  ((0 << 20) | (0 << 8) | 1)
+#define MULLE__COLOR_VERSION  ((0UL << 20) | (0 << 8) | 2)
 
 static inline unsigned int   mulle_color_get_version_major( void);
 static inline unsigned int   mulle_color_get_version_minor( void);

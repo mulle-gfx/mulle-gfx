@@ -15,6 +15,7 @@
       "mulle-gfx/mulle-bitmap/CGBitmap+STBImage.h",
       "mulle-gfx/mulle-bitmap/CGBitmap.c",
       "mulle-gfx/mulle-bitmap/CGBitmap.h",
+      "mulle-gfx/mulle-bitmap/CGBitmapTypes.h",
       "mulle-gfx/mulle-bitmap/include-private.h",
       "mulle-gfx/mulle-bitmap/include.h",
       "mulle-gfx/mulle-bitmap/mulle-bitmap.h",

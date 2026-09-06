@@ -18,10 +18,12 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 
 ## 3. Core API & Data Structures
 
-### 3.1. `CGBitmap.h` — Core Bitmap Types
+### 3.1. `CGBitmapTypes.h` — Standalone Geometry & Encoding Types
+
+**Purpose:** This header describes bitmaps without referencing any pixel data. It is deliberately kept free of dependencies beyond mulle-c11 (for `NSInteger`) and the export macro, so it can be included standalone via `#include <mulle-bitmap/CGBitmapTypes.h>` with no linkage required — useful when only the format descriptor or the integer rect math is wanted. Include `CGBitmap.h` for `struct CGBitmap` itself and its operations.
 
 #### `struct CGPixelPoint`
-- **Purpose:** Represents a pixel position in 2D space using integer coordinates.
+- **Purpose:** Represents a pixel position in 2D space using integer coordinates (pixel position, not byte offset).
 - **Key Fields:** 
   - `NSInteger x` — horizontal coordinate
   - `NSInteger y` — vertical coordinate
@@ -66,12 +68,12 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   | bits   | meaning          | bytes    |
   ```
   - `p`: palette size (bits 24-29)
-  - `x`: unused (bits 16-19)
-  - `f`: color space/format (bits 12-15) — 0=RGB, 1=HSV
-  - `o`: flip flag (bit 11) — 0=normal, 1=Y-flipped
-  - `b`: component size (bits 8-10) — 0=char/float, 1=int16/double, 2=int32, 3=int64
-  - `t`: type flag (bit 7) — 0=integer, 1=floating-point
-  - `n`: color component count (bits 4-6) — 1=mono, 3=RGB, 4=RGBA, 0=palette
+  - `x`: unused (bits 20-23)
+  - `f`: color space/format (bits 16-19) — 0=RGB, 1=HSV
+  - `o`: flip flag (bit 15) — 0=normal, 1=Y-flipped
+  - `b`: component size (bits 12-14) — 0=char/float, 1=int16/double, 2=int32, 3=int64
+  - `t`: type flag (bit 11) — 0=integer, 1=floating-point
+  - `n`: color component count (bits 8-10) — 1=mono, 3=RGB, 4=RGBA, 0=palette
   - `s`: pixel size in bytes (bits 0-7)
 - **Common Encodings (enum values):**
   - `CGBitmapEncodingRGBABytes` — RGBA, 4 bytes per pixel (main format)
@@ -155,12 +157,16 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   - `CGBitmapInfoGetPreviousLineBytes(info, curr)` — moves pointer up one scanline (`curr - stride`)
   - `CGBitmapInfoGetNextLineBytes(info, curr)` — moves pointer down one scanline (`curr + stride`)
 
+### 3.2. `CGBitmap.h` — Core Bitmap Struct & Operations
+
+**Purpose:** Defines `struct CGBitmap` and the operations on it. Includes `CGBitmapTypes.h` for the geometry and encoding types.
+
 #### `struct CGBitmap`
 - **Purpose:** Represents an actual bitmap in memory with ownership semantics.
 - **Key Fields:**
   - `void *bytes` — pointer to pixel data (NULL if invalid)
   - `struct CGBitmapInfo info` — bitmap metadata
-  - `struct mulle_allocator *allocator` — memory allocator (NULL means static/non-owned)
+  - `struct mulle_allocator *allocator` — memory allocator (NULL means static)
 - **Lifecycle Functions:**
   - `CGBitmapMake(bytes, info, allocator)` — creates bitmap referencing existing memory; returns CGBitmapNull if bytes is NULL
   - `CGBitmapInit(p, bytes, info, allocator)` — initializes existing struct via pointer
@@ -168,8 +174,8 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   - `_CGBitmapDone(p)` — frees bytes if allocator is non-NULL (pointer semantics)
   - `CGBitmapData(bytes, info, allocator)` — compound literal initializer
   - `CGBitmapNull` — predefined null/invalid bitmap
-  - `CGBitmapStaticRGBABytesData(bytes, w, h)` — compound literal for static RGBA bitmap (wider form)
-  - `CGBitmapEncodingRGBAFloats(floats, w, h)` — compound literal for static RGBA float bitmap
+  - `CGBitmapStaticRGBABytesData(bytes, w, h)` — compound literal for a static RGBA byte bitmap
+  - `CGBitmapStaticRGBAFloatsData(floats, w, h)` — compound literal for a static RGBA float bitmap
 - **Validation:**
   - `CGBitmapIsNull(bitmap)` — checks if bytes pointer is NULL
 - **Query Functions:**
@@ -197,7 +203,7 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   - `_CGBitmapGetPixelRGBAFloatComponents(bitmap, point, rgba[4])` — reads a single pixel as RGBA floats (0-1 range); returns 1 on success, 0 on out-of-bounds
   - `CGBitmapColorAverage1x1AtPoint(bitmap, x, y, rgba[4])` — bilinearly samples color at floating-point coordinates with boundary clamping; sets rgba to 0 if bitmap is null
 
-### 3.2. `CGBitmap+BMP.h` — BMP File Format I/O
+### 3.3. `CGBitmap+BMP.h` — BMP File Format I/O
 
 #### Low-Level BMP Writing Functions
 - **Purpose:** Direct BMP file writing for debugging purposes, not production image I/O.
@@ -212,7 +218,7 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 - `int CGBitmapWriteToBMPFile(struct CGBitmap bitmap, char *filename)` — writes CGBitmap to BMP file, handles format conversion
 - `int CGBitmapDump(struct CGBitmap bitmap)` — debug utility, writes to auto-numbered file `dump-0000.bmp`
 
-### 3.3. `CGBitmap+STBImage.h` — Image Loading & Writing via STB
+### 3.4. `CGBitmap+STBImage.h` — Image Loading & Writing via STB
 
 #### Image Loading Functions
 - **Purpose:** Load images from various formats (PNG, JPEG, BMP, GIF) using stb_image.
@@ -236,11 +242,11 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 - `struct mulle_allocator mulle_stb_allocator` — allocator used by stb_image for loading (frees via `stbi_image_free`; calloc/realloc abort)
 - `struct mulle_allocator mulle_stbir_allocator` — allocator used by stb_image_resize2 for resizing (frees via `STBIR_FREE`; calloc/realloc abort)
 
-### 3.4. `mulle-bitmap.h` — Umbrella Header
+### 3.5. `mulle-bitmap.h` — Umbrella Header
 - Includes `CGBitmap.h`, `CGBitmap+STBImage.h`, `CGBitmap+BMP.h`, plus `stb_image.h`, `stb_image_resize2.h`, `stb_image_write.h`.
-- Defines `MULLE__BITMAP_VERSION` as `((0 << 20) | (0 << 8) | 1)`.
+- Defines `MULLE__BITMAP_VERSION` as `((0UL << 20) | (1 << 8) | 0)` (0.1.0).
 
-### 3.5. Configuration Options
+### 3.6. Configuration Options
 - `MULLE_BITMAP_NO_STB_IMAGE_IMPLEMENTATION` — skip embedding stb_image implementation
 - `MULLE_BITMAP_NO_STB_IMAGE_WRITE_IMPLEMENTATION` — skip embedding stb_image_write implementation
 - `MULLE_BITMAP_NO_STB_IMAGE_RESIZE_IMPLEMENTATION` — skip embedding stb_image_resize2 implementation
@@ -281,7 +287,7 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 - **PNG/JPEG encoding requirement:** `CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` require `CGBitmapEncodingRGBABytes`; convert first if using a different format.
 
 ### Idiomatic Usage
-- **Initialize static bitmaps:** Use `CGBitmapStaticRGBABytesData()` for stack arrays of RGBA bytes, or `CGBitmapEncodingRGBAFloats()` for float arrays.
+- **Initialize static bitmaps:** Use `CGBitmapStaticRGBABytesData()` for stack arrays of RGBA bytes, or `CGBitmapStaticRGBAFloatsData()` for float arrays.
 - **Auto-calculate stride:** Pass 0 for stride in `CGBitmapInfoMake()` to use default (`width * pixelSize`).
 - **Conversion pattern:**
   ```c
@@ -521,7 +527,7 @@ int   main( void)
 
 ## 7. Dependencies
 
-- **mulle-core** — Provides mulle-allocator for memory management, basic C types like NSInteger, and foundational utilities (mulle-c11, mulle-buffer)
+- **mulle-core** — Provides mulle-allocator for memory management, basic C types like NSInteger, and foundational utilities (mulle-c11)
 - **zlib** — Optional dependency for improved PNG compression via `STBIW_ZLIB_COMPRESS`; automatically used if `<zlib.h>` is available at compile time
 - **stb_image.h** — Sean Barrett's image loading library (embedded)
 - **stb_image_resize2.h** — Sean Barrett's image resizing library (embedded)

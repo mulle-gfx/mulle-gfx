@@ -1,9 +1,10 @@
 ### 0.7.57
 
-* Correct negative HSLA hue wrap-around (e.g. -10 becomes 350)
-* Drop mulle-dtostr dependency (self-contained CSS float parser)
-* Reorganize for easier cmake handling, no more recursive git submodules
 
-### 0.7.56
 
-Various small improvements
+
+* negative HSLA hue values now wrap correctly (e.g. -10 becomes 350 instead of 370)
+* color (name) parsing no longer depends on mulle-dtostr; replaced with a self-contained locale-independent CSS float parser
+
+
+* reorganize for easier cmake handling
