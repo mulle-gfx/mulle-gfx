@@ -1,4 +1,4 @@
-#include "include-private.h"
+#include "include.h"
 
 #include "mulle-gfx.h"
 

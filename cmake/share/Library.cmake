@@ -157,6 +157,38 @@ if( LIBRARY_SOURCES OR OTHER_LIBRARY_OBJECT_FILES OR OTHER_${LIBRARY_UPCASE_IDEN
       if( BUILD_SHARED_LIBS)
          set_property( TARGET ${LIBRARY_STAGE2_TARGET} PROPERTY POSITION_INDEPENDENT_CODE TRUE)
       endif()
+
+      #
+      # OVERRIDE FIX (cmake/Library.cmake, precedes cmake/share on module path):
+      #
+      # Mirror the stage-1 "add_subdirectory support" block for stage 2. The
+      # upstream cmake/share/Library.cmake applies dependency-target linking
+      # ONLY to the stage-1 OBJECT library (_1_${LIBRARY_NAME}); stage 2
+      # (_2_${LIBRARY_NAME}) never links the dependency targets, so it does not
+      # inherit their INTERFACE_INCLUDE_DIRECTORIES (the shared amalgamated
+      # header dir) nor the build ordering. In a mulle-craft / prebuilt-SDK
+      # build that is invisible because headers come from DEPENDENCY_DIR via
+      # -isystem. But for an external consumer that builds the dependencies from
+      # source with add_subdirectory() (no SDK), stage-2 sources such as
+      # MulleObjC*Foundation that #include <mulle-objc-runtime/...> fail to find
+      # the headers. Linking the resolved dependency targets here gives stage 2
+      # the same usage requirements and ordering as stage 1.
+      #
+      foreach( _dep_lib
+               ${DEPENDENCY_LIBRARIES}
+               ${OPTIONAL_DEPENDENCY_LIBRARIES}
+               ${ALL_LOAD_DEPENDENCY_LIBRARIES}
+               ${ALL_LOAD_OPTIONAL_DEPENDENCY_LIBRARIES}
+               ${FORCE_ALL_LOAD_DEPENDENCY_LIBRARIES}
+               ${STARTUP_DEPENDENCY_LIBRARIES}
+               ${STARTUP_ALL_LOAD_DEPENDENCY_LIBRARIES}
+               ${FORCE_STARTUP_ALL_LOAD_DEPENDENCY_LIBRARIES})
+         if( TARGET "${_dep_lib}")
+            message( STATUS "${LIBRARY_STAGE2_TARGET} inherits usage requirements of target \"${_dep_lib}\"")
+            target_link_libraries( ${LIBRARY_STAGE2_TARGET} PRIVATE "${_dep_lib}")
+         endif()
+      endforeach()
+      unset( _dep_lib)
    else()
       if( STAGE2_HEADERS)
          message( SEND_ERROR "No STAGE2_SOURCES found but STAGE2_HEADERS exist")
