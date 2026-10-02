@@ -1,3 +1,9 @@
+### 0.7.58
+
+
+* reorganize mulle-gfx for easier cmake inclusion
+
+
 ### 0.7.57
 
 

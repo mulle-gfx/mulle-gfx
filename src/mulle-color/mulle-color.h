@@ -44,7 +44,7 @@
  *
  *  version:  major, minor, patch
  */
-#define MULLE__COLOR_VERSION  ((0UL << 20) | (0 << 8) | 2)
+#define MULLE__COLOR_VERSION  ((0UL << 20) | (0 << 8) | 3)
 
 
 static inline unsigned int   mulle_color_get_version_major( void)

@@ -10,11 +10,12 @@
       repo="mulle-gfx";
       homepage="https://github.com/mulle-gfx/mulle-gfx";
       license="UNLICENSED";
+      version="0.7.58";
    };
    dependencies =
    (
       {
-         description="🌋 Almagamated library of mulle-core + mulle-concurrent + mulle-c";
+         description="🌋 Amalgamated library of mulle-core + mulle-concurrent + mulle-c";
          domain="github";
          name="mulle-core";
          repo="mulle-core";

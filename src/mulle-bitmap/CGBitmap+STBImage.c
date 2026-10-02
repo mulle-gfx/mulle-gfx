@@ -130,7 +130,7 @@ MULLE__BITMAP_GLOBAL_VAR
 struct mulle_allocator   mulle_stb_allocator =
 {
    .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
-   .realloc = (void *(*)( void *, size_t, struct mulle_allocator *)) abort,
+   .reallocarray = (void *(*)( void *, size_t, size_t, struct mulle_allocator *)) abort,
    .free    = stb_image_allocator_free,
    .fail    = mulle_allocation_fail
 };
@@ -327,7 +327,7 @@ MULLE__BITMAP_GLOBAL_VAR
 struct mulle_allocator   mulle_stbir_allocator =
 {
    .calloc  = (void *(*)( size_t, size_t, struct mulle_allocator *)) abort,
-   .realloc = (void *(*)( void *, size_t, struct mulle_allocator *)) abort,
+   .reallocarray = (void *(*)( void *, size_t, size_t, struct mulle_allocator *)) abort,
    .free    = stbir_image_allocator_free,
    .fail    = mulle_allocation_fail
 };
