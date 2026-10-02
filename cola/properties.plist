@@ -10,7 +10,7 @@
       repo="mulle-gfx";
       homepage="https://github.com/mulle-gfx/mulle-gfx";
       license="UNLICENSED";
-      version="0.7.58";
+      version="0.0.2";
    };
    dependencies =
    (

@@ -10,7 +10,7 @@
  *
  *  version:  major, minor, patch
  */
-#define MULLE__GFX_VERSION  ((0UL << 20) | (7 << 8) | 58)
+#define MULLE__GFX_VERSION  ((0UL << 20) | (0 << 8) | 2)
 
 
 static inline unsigned int   mulle_gfx_get_version_major( void)

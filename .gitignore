@@ -65,3 +65,9 @@ coverage*.html
 .kiro/
 TODO.md
 REVIEW.md
+.ackrc
+.vscode/
+.touch
+*.workspace
+*.*-workspace
+*.old
