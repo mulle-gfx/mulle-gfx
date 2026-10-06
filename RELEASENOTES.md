@@ -1,3 +1,22 @@
+### 0.0.2
+
+
+* **BREAKING** `mulle-path` version macro renamed from ``MULLE__CGPATH_VERSION`` to ``MULLE__PATH_VERSION``
+* document `calloc/reallocarray` allocator behavior for ``mulle_stb_allocator`` and ``mulle_stbir_allocator``
+
+
+
+feature: support `add_subdirectory` and `find_package` consumption
+
+* mulle-gfx can now be embedded with `add_subdirectory()` or discovered as an installed dependency via `find_package()`
+* dependencies that resolve to cmake targets are re-exported to consumers, preserving whole-archive semantics for force-linked libraries
+* fix Windows DLL symbol export under llvm-mingw so amalgamated sub-project symbols are no longer dropped
+* embed a UTF-8 activeCodePage manifest in Windows executables so argv and the environment arrive as UTF-8
+* adapt the bitmap allocators to the reallocarray allocator callback
+
+
+* reorganize mulle-gfx for easier cmake inclusion
+
 ### 0.7.58
 
 

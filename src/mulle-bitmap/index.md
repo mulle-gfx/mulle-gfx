@@ -239,12 +239,12 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 - `int _CGBitmapConvertSTB(struct CGBitmap dstImage, struct CGBitmap srcImage)` — low-level STB-based pixel format conversion and resize between two pre-allocated CGBitmap structs; used internally by `CGBitmapConvert` for geometry changes. Uses stb_image_resize2.
 
 #### Global Allocators
-- `struct mulle_allocator mulle_stb_allocator` — allocator used by stb_image for loading (frees via `stbi_image_free`; calloc/realloc abort)
-- `struct mulle_allocator mulle_stbir_allocator` — allocator used by stb_image_resize2 for resizing (frees via `STBIR_FREE`; calloc/realloc abort)
+- `struct mulle_allocator mulle_stb_allocator` — allocator used by stb_image for loading (frees via `stbi_image_free`; calloc/reallocarray abort)
+- `struct mulle_allocator mulle_stbir_allocator` — allocator used by stb_image_resize2 for resizing (frees via `STBIR_FREE`; calloc/reallocarray abort)
 
 ### 3.5. `mulle-bitmap.h` — Umbrella Header
 - Includes `CGBitmap.h`, `CGBitmap+STBImage.h`, `CGBitmap+BMP.h`, plus `stb_image.h`, `stb_image_resize2.h`, `stb_image_write.h`.
-- Defines `MULLE__BITMAP_VERSION` as `((0UL << 20) | (1 << 8) | 0)` (0.1.0).
+- Defines `MULLE__BITMAP_VERSION` as `((0UL << 20) | (1 << 8) | 1)` (0.1.1).
 
 ### 3.6. Configuration Options
 - `MULLE_BITMAP_NO_STB_IMAGE_IMPLEMENTATION` — skip embedding stb_image implementation
