@@ -1078,5 +1078,5 @@ void   layout_button_row( void)
 
 ## 8. Version Information
 
-- Version: 0.7.58 (`MULLE__GFX_VERSION`)
+- Version: 0.0.2 (`MULLE__GFX_VERSION`)
 - Query: `unsigned int mulle_gfx_get_version_major(void)`, `mulle_gfx_get_version_minor(void)`, `mulle_gfx_get_version_patch(void)`, `uint32_t mulle_gfx_get_version(void)`
