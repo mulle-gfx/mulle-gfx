@@ -1,1 +1,1 @@
-mulle-gfx;${MULLE__GFX_NODETYPE:-tar};;73949BF5-65C8-4730-A868-BC967786A781;${MULLE__GFX_URL:-https://github.com/mulle-gfx/mulle-gfx/archive/${MULLE_TAG}.tar.gz};${MULLE__GFX_BRANCH};${MULLE__GFX_TAG:-latest};;
+mulle-gfx;${MULLE__GFX_NODETYPE:-tar};;3D00574A-80DD-4EAD-910B-A1FA802F44FD;${MULLE__GFX_URL:-https://github.com/nat/mulle-gfx/archive/${MULLE_TAG}.tar.gz};${MULLE__GFX_BRANCH};${MULLE__GFX_TAG:-latest};;

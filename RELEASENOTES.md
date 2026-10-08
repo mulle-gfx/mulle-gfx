@@ -1,6 +1,7 @@
 ### 0.0.2
 
 
+
 * **BREAKING** `mulle-path` version macro renamed from ``MULLE__CGPATH_VERSION`` to ``MULLE__PATH_VERSION``
 * document `calloc/reallocarray` allocator behavior for ``mulle_stb_allocator`` and ``mulle_stbir_allocator``
 
