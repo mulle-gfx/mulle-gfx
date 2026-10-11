@@ -1,6 +1,10 @@
 ### 0.0.2
 
 
+* Describe adding `mulle-path` and its dependencies as git submodules wired up with CMake
+* Mention `mulle-sde add github:mulle-gfx/mulle-path`, the ``<mulle-path/mulle-path.h>`` include, and the standard CMake install flow
+
+
 
 * **BREAKING** `mulle-path` version macro renamed from ``MULLE__CGPATH_VERSION`` to ``MULLE__PATH_VERSION``
 * document `calloc/reallocarray` allocator behavior for ``mulle_stb_allocator`` and ``mulle_stbir_allocator``
