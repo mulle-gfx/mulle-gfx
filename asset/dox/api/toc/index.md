@@ -407,7 +407,7 @@ The bitmap subsystem manages pixel buffers and image I/O.
 
 ### 3.4. `mulle-path` - Vector Path System
 
-The path subsystem provides 2D vector graphics capabilities with winding number support. Designed for NanoVG compatibility and mulle-geometry integration.
+The path subsystem provides 2D vector graphics capabilities with winding number support. Designed for NanoVG compatibility and mulle-geometry integration. It can also be consumed standalone, as documented in the `mulle-path` `README.md`: add `mulle-path` and its dependencies as git submodules wired up with CMake (`add_subdirectory`/`target_link_libraries`), or simply run `mulle-sde add github:mulle-gfx/mulle-path`. Client code then includes `<mulle-path/mulle-path.h>`; installation follows the standard CMake flow (`MULLE_SDK_PATH`/`CMAKE_INSTALL_PREFIX`).
 
 #### Path Commands and Types
 

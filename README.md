@@ -70,15 +70,15 @@ Then edit `mulle-gfx.h` and add the envelope header to the others.
 
 | Constituent                                  | Description
 |----------------------------------------------|-----------------------
-| [mulle-hexcolor](https://github.com/mulle-c/mulle-hexcolor) | 🌈 mulle-hexcolor converts between color models
-| [mulle-bitmap](https://github.com/mulle-gfx/mulle-bitmap) | 👾 Integer-based bitmap handling
-| [mulle-color](https://github.com/mulle-gfx/mulle-color) | 🌈 mulle-color converts between color models
-| [mulle-fparray](https://github.com/mulle-gfx/mulle-fparray) | 🛸 A typed, growable array of floats
-| [mulle-frame](https://github.com/mulle-gfx/mulle-frame) | 💺 mulle-frame combines mulle-geometry with mulle-bitmap
-| [mulle-geometry](https://github.com/mulle-gfx/mulle-geometry) | 🔭 Basic geometric types
-| [mulle-layout](https://github.com/mulle-gfx/mulle-layout) | 📏 Rectangle geometry and manual layouting
-| [mulle-path](https://github.com/mulle-gfx/mulle-path) | 🌀 mulle-path provides arbitrary vector paths
-| [mulle-quadtree](https://github.com/mulle-gfx/mulle-quadtree) | 🌴 mulle-quadtree for tracking rectangles
+| [src/mulle-hexcolor](https://github.com/mulle-c/mulle-hexcolor) | 🌈 mulle-hexcolor converts between color models
+| [src/mulle-bitmap](https://github.com/mulle-gfx/mulle-bitmap) | 👾 Integer-based bitmap handling
+| [src/mulle-color](https://github.com/mulle-gfx/mulle-color) | 🌈 mulle-color converts between color models
+| [src/mulle-fparray](https://github.com/mulle-gfx/mulle-fparray) | 🛸 A typed, growable array of floats
+| [src/mulle-frame](https://github.com/mulle-gfx/mulle-frame) | 💺 mulle-frame combines mulle-geometry with mulle-bitmap
+| [src/mulle-geometry](https://github.com/mulle-gfx/mulle-geometry) | 🔭 Basic geometric types
+| [src/mulle-layout](https://github.com/mulle-gfx/mulle-layout) | 📏 Rectangle geometry and manual layouting
+| [src/mulle-path](https://github.com/mulle-gfx/mulle-path) | 🌀 mulle-path provides arbitrary vector paths
+| [src/mulle-quadtree](https://github.com/mulle-gfx/mulle-quadtree) | 🌴 mulle-quadtree for tracking rectangles
 
 
 
