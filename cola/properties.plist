@@ -84,8 +84,8 @@
          domain="clib";
          name="src/mulle-hexcolor";
          repo="mulle-hexcolor";
-         url="https://github.com/mulle-c/mulle-hexcolor";
-         user="mulle-c";
+         url="https://github.com/mulle-gfx/mulle-hexcolor";
+         user="mulle-gfx";
       },
       {
          description="🌀 mulle-path provides arbitrary vector paths";
