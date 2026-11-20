@@ -1,6 +1,8 @@
 <!-- keywords: smoke-test, package-test, headers, contracts, cmake -->
 # mulle-gfx
 
+Verify the exported mulle-gfx surface, families, and CMake install path.
+
 Use this topic when verifying changes that touch the exported `#include <mulle-gfx/mulle-gfx.h>` surface, one of its public families, or the package/CMake path that installs those headers.
 
 ## Understand first

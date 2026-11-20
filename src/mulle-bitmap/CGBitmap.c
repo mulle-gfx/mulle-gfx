@@ -40,11 +40,19 @@
 
 
 
+// used by all byte writers, so that every byte path rounds to nearest the
+// same way a CGBitmapGetRGBABytes readback does
+//
+static unsigned char   byteFromFloatComponent( float value);
+
+
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
-static void   *MonochromeByteRead( void *p_in, float rgba[ 4])
+static void   *MonochromeByteRead( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    uint8_t   *p = p_in;
    float    mono;
+
+   (void) encoding;
 
    mono     = *p++ / 255.0f;
    rgba[ 0] = mono;
@@ -54,25 +62,29 @@ static void   *MonochromeByteRead( void *p_in, float rgba[ 4])
    return( p);
 }
 
-static void   *MonochromeByteWrite( void *p_in, float rgba[ 4])
+static void   *MonochromeByteWrite( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    uint8_t   *p = p_in;
    float    mono;
+
+   (void) encoding;
 
    // little 'f's really make a difference in generated code!
    mono = (0.2125f * rgba[ 0] * rgba[ 3]) +
           (0.7154f * rgba[ 1] * rgba[ 3]) +
           (0.0721f * rgba[ 2] * rgba[ 3]);
-   *p++ = (uint8_t) (mono * 255.0f);
+   *p++ = byteFromFloatComponent( mono);
    return( p);
 }
 
 
 // https://stackoverflow.com/questions/14330/rgb-to-monochrome-conversion
-static void   *MonochromeFloatRead( void *p_in, float rgba[ 4])
+static void   *MonochromeFloatRead( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    float   *p = p_in;
    float   mono;
+
+   (void) encoding;
 
    mono     = *p++;
    rgba[ 0] = mono;
@@ -82,10 +94,12 @@ static void   *MonochromeFloatRead( void *p_in, float rgba[ 4])
    return( p);
 }
 
-static void   *MonochromeFloatWrite( void *p_in, float rgba[ 4])
+static void   *MonochromeFloatWrite( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    float   *p = p_in;
    float   mono;
+
+   (void) encoding;
 
    mono = (0.2125f * rgba[ 0] * rgba[ 3]) +
           (0.7154f * rgba[ 1] * rgba[ 3]) +
@@ -95,9 +109,11 @@ static void   *MonochromeFloatWrite( void *p_in, float rgba[ 4])
 }
 
 
-static void   *RGBBytesRead( void *p_in, float rgba[ 4])
+static void   *RGBBytesRead( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    uint8_t   *p = p_in;
+
+   (void) encoding;
 
    rgba[ 0] = *p++ / 255.0f;
    rgba[ 1] = *p++ / 255.0f;
@@ -106,20 +122,24 @@ static void   *RGBBytesRead( void *p_in, float rgba[ 4])
    return( p);
 }
 
-static void   *RGBBytesWrite( void *p_in, float rgba[ 4])
+static void   *RGBBytesWrite( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    uint8_t   *p = p_in;
 
-   *p++ = (uint8_t) (rgba[ 0] * rgba[ 3] * 255.0f); // premultiply alpha
-   *p++ = (uint8_t) (rgba[ 1] * rgba[ 3] * 255.0f);
-   *p++ = (uint8_t) (rgba[ 2] * rgba[ 3] * 255.0f);
+   (void) encoding;
+
+   *p++ = byteFromFloatComponent( rgba[ 0] * rgba[ 3]); // premultiply alpha
+   *p++ = byteFromFloatComponent( rgba[ 1] * rgba[ 3]);
+   *p++ = byteFromFloatComponent( rgba[ 2] * rgba[ 3]);
    return( p);
 }
 
 
-static void   *RGBFloatsRead( void *p_in, float rgba[ 4])
+static void   *RGBFloatsRead( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    float   *p = p_in;
+
+   (void) encoding;
 
    rgba[ 0] = *p++;
    rgba[ 1] = *p++;
@@ -129,9 +149,11 @@ static void   *RGBFloatsRead( void *p_in, float rgba[ 4])
 }
 
 
-static void   *RGBFloatsWrite( void *p_in, float rgba[ 4])
+static void   *RGBFloatsWrite( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    float   *p = p_in;
+
+   (void) encoding;
 
    *p++ = rgba[ 0] * rgba[ 3];  // premultiply alpha
    *p++ = rgba[ 1] * rgba[ 3];
@@ -139,84 +161,273 @@ static void   *RGBFloatsWrite( void *p_in, float rgba[ 4])
    return( p);
 }
 
-// problem here, endianness...
-static void   *RGBAFloatsRead( void *p_in, float rgba[ 4])
-{
-   memcpy( rgba, p_in, sizeof( float[ 4]));
-   return( ((uint8_t *) p_in) + sizeof( float[ 4]));
-}
 
-
-static void   *RGBAFloatsWrite( void *p_in, float rgba[ 4])
-{
-   memcpy( p_in, rgba, sizeof( float[ 4]));
-   return( ((uint8_t *) p_in) + sizeof( float[ 4]));
-}
-
-
-static void   *RGBABytesRead( void *p_in, float rgba[ 4])
+//
+// Four-channel reads and writes are channel-order aware. The float array is
+// always canonical straight-alpha RGBA. If the encoding is marked as
+// premultiplied, readers unpremultiply and writers premultiply.
+//
+static void   *RGBAOrderBytesRead( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
 {
    uint8_t   *p = p_in;
+   float     a;
+   float     b;
+   float     g;
+   float     r;
 
-   rgba[ 0] = *p++ / 255.0f;
-   rgba[ 1] = *p++ / 255.0f;
-   rgba[ 2] = *p++ / 255.0f;
-   rgba[ 3] = *p++ / 255.0f;
-   return( p);
-}
-
-
-static void   *RGBABytesWrite( void *p_in, float rgba[ 4])
-{
-   uint8_t   *p = p_in;
-
-   *p++ = (uint8_t) (rgba[ 0] * 255.0f);
-   *p++ = (uint8_t) (rgba[ 1] * 255.0f);
-   *p++ = (uint8_t) (rgba[ 2] * 255.0f);
-   *p++ = (uint8_t) (rgba[ 3] * 255.0f);
-   return( p);
-}
-
-
-typedef void  *(*IO_function_t)( void *bytes, float rgba[ 4]);
-
-static IO_function_t  IOFunctionForReadingEncoding( enum CGBitmapEncoding encoding)
-{
-   switch( encoding)
+   switch( CGBitmapEncodingGetChannelOrder( encoding))
    {
-   case CGBitmapEncodingRGBABytes             :
-   case CGBitmapEncodingFlipYRGBABytes        : return( RGBABytesRead);
-   case CGBitmapEncodingRGBAFloats            :
-   case CGBitmapEncodingFlipYRGBAFloats       : return( RGBAFloatsRead);
-   case CGBitmapEncodingMonochromeBytes       :
-   case CGBitmapEncodingFlipYMonochromeBytes  : return( MonochromeByteRead);
-   case CGBitmapEncodingMonochromeFloats      :
-   case CGBitmapEncodingFlipYMonochromeFloats : return( MonochromeFloatRead);
-   case CGBitmapEncodingRGBBytes              :
-   case CGBitmapEncodingFlipYRGBBytes         : return( RGBBytesRead);
-   case CGBitmapEncodingRGBFloats             :
-   case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsRead);
+   case CGBitmapEncodingChannelOrderBGRA :
+      b = p[ 0] / 255.0f;
+      g = p[ 1] / 255.0f;
+      r = p[ 2] / 255.0f;
+      a = p[ 3] / 255.0f;
+      break;
+
+   case CGBitmapEncodingChannelOrderARGB :
+      a = p[ 0] / 255.0f;
+      r = p[ 1] / 255.0f;
+      g = p[ 2] / 255.0f;
+      b = p[ 3] / 255.0f;
+      break;
+
+   case CGBitmapEncodingChannelOrderABGR :
+      a = p[ 0] / 255.0f;
+      b = p[ 1] / 255.0f;
+      g = p[ 2] / 255.0f;
+      r = p[ 3] / 255.0f;
+      break;
+
+   default :
+      r = p[ 0] / 255.0f;
+      g = p[ 1] / 255.0f;
+      b = p[ 2] / 255.0f;
+      a = p[ 3] / 255.0f;
+      break;
+   }
+
+   if( CGBitmapEncodingIsPremultipliedAlpha( encoding))
+   {
+      if( a > 0.0f)
+      {
+         r /= a;
+         g /= a;
+         b /= a;
+      }
+      else
+         r = g = b = 0.0f;
+   }
+
+   rgba[ 0] = r;
+   rgba[ 1] = g;
+   rgba[ 2] = b;
+   rgba[ 3] = a;
+   return( p + 4);
+}
+
+
+static void   *RGBAOrderBytesWrite( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
+{
+   uint8_t   *p = p_in;
+   float     a;
+   float     b;
+   float     g;
+   float     r;
+
+   r = rgba[ 0];
+   g = rgba[ 1];
+   b = rgba[ 2];
+   a = rgba[ 3];
+
+   if( CGBitmapEncodingIsPremultipliedAlpha( encoding))
+   {
+      r *= a;
+      g *= a;
+      b *= a;
+   }
+
+   switch( CGBitmapEncodingGetChannelOrder( encoding))
+   {
+   case CGBitmapEncodingChannelOrderBGRA :
+      p[ 0] = byteFromFloatComponent( b);
+      p[ 1] = byteFromFloatComponent( g);
+      p[ 2] = byteFromFloatComponent( r);
+      p[ 3] = byteFromFloatComponent( a);
+      break;
+
+   case CGBitmapEncodingChannelOrderARGB :
+      p[ 0] = byteFromFloatComponent( a);
+      p[ 1] = byteFromFloatComponent( r);
+      p[ 2] = byteFromFloatComponent( g);
+      p[ 3] = byteFromFloatComponent( b);
+      break;
+
+   case CGBitmapEncodingChannelOrderABGR :
+      p[ 0] = byteFromFloatComponent( a);
+      p[ 1] = byteFromFloatComponent( b);
+      p[ 2] = byteFromFloatComponent( g);
+      p[ 3] = byteFromFloatComponent( r);
+      break;
+
+   default :
+      p[ 0] = byteFromFloatComponent( r);
+      p[ 1] = byteFromFloatComponent( g);
+      p[ 2] = byteFromFloatComponent( b);
+      p[ 3] = byteFromFloatComponent( a);
+      break;
+   }
+
+   return( p + 4);
+}
+
+
+static void   *RGBAOrderFloatsRead( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
+{
+   float   *p = p_in;
+   float   a;
+   float   b;
+   float   g;
+   float   r;
+
+   switch( CGBitmapEncodingGetChannelOrder( encoding))
+   {
+   case CGBitmapEncodingChannelOrderBGRA :
+      b = p[ 0];
+      g = p[ 1];
+      r = p[ 2];
+      a = p[ 3];
+      break;
+
+   case CGBitmapEncodingChannelOrderARGB :
+      a = p[ 0];
+      r = p[ 1];
+      g = p[ 2];
+      b = p[ 3];
+      break;
+
+   case CGBitmapEncodingChannelOrderABGR :
+      a = p[ 0];
+      b = p[ 1];
+      g = p[ 2];
+      r = p[ 3];
+      break;
+
+   default :
+      r = p[ 0];
+      g = p[ 1];
+      b = p[ 2];
+      a = p[ 3];
+      break;
+   }
+
+   if( CGBitmapEncodingIsPremultipliedAlpha( encoding))
+   {
+      if( a > 0.0f)
+      {
+         r /= a;
+         g /= a;
+         b /= a;
+      }
+      else
+         r = g = b = 0.0f;
+   }
+
+   rgba[ 0] = r;
+   rgba[ 1] = g;
+   rgba[ 2] = b;
+   rgba[ 3] = a;
+   return( p + 4);
+}
+
+
+static void   *RGBAOrderFloatsWrite( void *p_in, float rgba[ 4], CGBitmapEncoding encoding)
+{
+   float   *p = p_in;
+   float   a;
+   float   b;
+   float   g;
+   float   r;
+
+   r = rgba[ 0];
+   g = rgba[ 1];
+   b = rgba[ 2];
+   a = rgba[ 3];
+
+   if( CGBitmapEncodingIsPremultipliedAlpha( encoding))
+   {
+      r *= a;
+      g *= a;
+      b *= a;
+   }
+
+   switch( CGBitmapEncodingGetChannelOrder( encoding))
+   {
+   case CGBitmapEncodingChannelOrderBGRA :
+      p[ 0] = b;
+      p[ 1] = g;
+      p[ 2] = r;
+      p[ 3] = a;
+      break;
+
+   case CGBitmapEncodingChannelOrderARGB :
+      p[ 0] = a;
+      p[ 1] = r;
+      p[ 2] = g;
+      p[ 3] = b;
+      break;
+
+   case CGBitmapEncodingChannelOrderABGR :
+      p[ 0] = a;
+      p[ 1] = b;
+      p[ 2] = g;
+      p[ 3] = r;
+      break;
+
+   default :
+      p[ 0] = r;
+      p[ 1] = g;
+      p[ 2] = b;
+      p[ 3] = a;
+      break;
+   }
+
+   return( p + 4);
+}
+
+
+typedef void  *(*IO_function_t)( void *bytes, float rgba[ 4], CGBitmapEncoding encoding);
+
+static IO_function_t  IOFunctionForReadingEncoding( CGBitmapEncoding encoding)
+{
+   switch( CGBitmapEncodingGetNumberOfColorComponents( encoding))
+   {
+   case 1 : return( CGBitmapEncodingIsFP( encoding)
+                     ? MonochromeFloatRead
+                     : MonochromeByteRead);
+   case 3 : return( CGBitmapEncodingIsFP( encoding)
+                     ? RGBFloatsRead
+                     : RGBBytesRead);
+   case 4 : return( CGBitmapEncodingIsFP( encoding)
+                     ? RGBAOrderFloatsRead
+                     : RGBAOrderBytesRead);
    }
    return( 0);
 }
 
 
-static IO_function_t  IOFunctionForWritingEncoding( enum CGBitmapEncoding encoding)
+static IO_function_t  IOFunctionForWritingEncoding( CGBitmapEncoding encoding)
 {
-   switch( encoding)
+   switch( CGBitmapEncodingGetNumberOfColorComponents( encoding))
    {
-   case CGBitmapEncodingRGBABytes             :
-   case CGBitmapEncodingFlipYRGBABytes        : return( RGBABytesWrite);
-   case CGBitmapEncodingRGBAFloats            :
-   case CGBitmapEncodingFlipYRGBAFloats       : return( RGBAFloatsWrite);
-   case CGBitmapEncodingMonochromeBytes       :
-   case CGBitmapEncodingFlipYMonochromeBytes  : return( MonochromeByteWrite);
-   case CGBitmapEncodingMonochromeFloats      :
-   case CGBitmapEncodingFlipYMonochromeFloats : return( MonochromeFloatWrite);
-   case CGBitmapEncodingRGBBytes              :
-   case CGBitmapEncodingFlipYRGBBytes         : return( RGBBytesWrite);
-   case CGBitmapEncodingRGBFloats             :
-   case CGBitmapEncodingFlipYRGBFloats        : return( RGBFloatsWrite);
+   case 1 : return( CGBitmapEncodingIsFP( encoding)
+                     ? MonochromeFloatWrite
+                     : MonochromeByteWrite);
+   case 3 : return( CGBitmapEncodingIsFP( encoding)
+                     ? RGBFloatsWrite
+                     : RGBBytesWrite);
+   case 4 : return( CGBitmapEncodingIsFP( encoding)
+                     ? RGBAOrderFloatsWrite
+                     : RGBAOrderBytesWrite);
    }
    return( 0);
 }
@@ -234,7 +445,7 @@ static void   CGBitmapLineIteratorInit( struct CGBitmapLineIterator *p,
                                         struct CGBitmapInfo info,
                                         void *bytes)
 {
-   enum CGBitmapEncoding   encoding;
+   CGBitmapEncoding        encoding;
    NSInteger               stride;
 
    encoding     = CGBitmapInfoGetEncoding( info);
@@ -285,8 +496,10 @@ static inline void
 static inline void
    CGBitmapLineIteratorIOCopyLineIterator( struct CGBitmapLineIterator *dst,
                                            IO_function_t dstIO,
+                                           CGBitmapEncoding dstEncoding,
                                            struct CGBitmapLineIterator *src,
-                                           IO_function_t srcIO)
+                                           IO_function_t srcIO,
+                                           CGBitmapEncoding srcEncoding)
 {
    float     rgba[ 4];
    uint8_t   *dstSentinel;
@@ -294,8 +507,8 @@ static inline void
    dstSentinel = &dst->curr[ dst->lineSize];
    while( dst->curr < dstSentinel)
    {
-      src->curr = (*srcIO)( src->curr, rgba);
-      dst->curr = (*dstIO)( dst->curr, rgba);
+      src->curr = (*srcIO)( src->curr, rgba, srcEncoding);
+      dst->curr = (*dstIO)( dst->curr, rgba, dstEncoding);
    }
 
    src->curr = &src->curr[ src->offset];
@@ -315,8 +528,8 @@ enum
 static void  _CGBitmapCopy( struct CGBitmap dstImage,
                             struct CGBitmap srcImage)
 {
-   enum CGBitmapEncoding         dstEncoding;
-   enum CGBitmapEncoding         srcEncoding;
+   CGBitmapEncoding              dstEncoding;
+   CGBitmapEncoding              srcEncoding;
    IO_function_t                 dstIO;
    IO_function_t                 srcIO;
    struct CGBitmapInfo           srcInfo;
@@ -354,8 +567,8 @@ static void  _CGBitmapCopy( struct CGBitmap dstImage,
    }
 
    while( CGBitmapLineIteratorHasLines( &dstRover))
-      CGBitmapLineIteratorIOCopyLineIterator( &dstRover, dstIO,
-                                              &srcRover, srcIO);
+      CGBitmapLineIteratorIOCopyLineIterator( &dstRover, dstIO, dstEncoding,
+                                              &srcRover, srcIO, srcEncoding);
 }
 
 
@@ -365,8 +578,8 @@ static void  _CGBitmapConvert( struct CGBitmap dstImage,
 {
    double                     dx, dy;
    double                     srcX, srcY;
-   enum CGBitmapEncoding      dstEncoding;
-   enum CGBitmapEncoding      srcEncoding;
+   CGBitmapEncoding           dstEncoding;
+   CGBitmapEncoding           srcEncoding;
    float                      rgba[ 4];
    int                        needsFlip;
    IO_function_t              dstIO;
@@ -420,8 +633,8 @@ static void  _CGBitmapConvert( struct CGBitmap dstImage,
          // TODO: could use a multi-pixel sampler to get a nicer
          //       interpolated color
          p = CGBitmapGetPixelBytes( srcImage, srcPoint);
-         (*srcIO)( p, rgba);
-         q = (*dstIO)( q, rgba);
+         (*srcIO)( p, rgba, srcEncoding);
+         q = (*dstIO)( q, rgba, dstEncoding);
       }
    }
 }
@@ -611,9 +824,11 @@ int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
                                            struct CGPixelPoint point,
                                            float rgba[ 4])
 {
-   NSInteger          stride;
-   CGBitmapEncoding   encoding;
-   void               *bytes;
+   NSInteger         stride;
+   CGBitmapEncoding  encoding;
+   IO_function_t     srcIO;
+   void              *bytes;
+   void              *pixel;
 
    if( point.x < 0 || point.y < 0 || point.x >= bitmap->info.size.width || point.y >= bitmap->info.size.height)
       goto fail;
@@ -629,79 +844,14 @@ int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
       stride   = - stride;
    }
 
-   switch( encoding)
-   {
-   case CGBitmapEncodingMonochromeBytes   :
-      {
-         unsigned char   *pixel;
+   srcIO = IOFunctionForReadingEncoding( encoding);
+   if( ! srcIO)
+      goto fail;
 
-         pixel    = (unsigned char *) bytes + (point.y * stride) + point.x;
-         rgba[ 0] =
-         rgba[ 1] =
-         rgba[ 2] = pixel[ 0] / 255.0;
-         rgba[ 3] = 1.0f;
-         return( 1);
-      }
-   case CGBitmapEncodingRGBBytes   :
-      {
-         unsigned char *pixel;
-
-         pixel    = (unsigned char *) bytes + (point.y * stride) + (point.x * 3);
-         rgba[ 0] = pixel[ 0] / 255.0;
-         rgba[ 1] = pixel[ 1] / 255.0;
-         rgba[ 2] = pixel[ 2] / 255.0;
-         rgba[ 3] = 1.0f;
-         return( 1);
-      }
-
-   case CGBitmapEncodingRGBABytes  :
-      {
-         unsigned char *pixel;
-
-         pixel    = (unsigned char *) bytes + (point.y * stride) + (point.x * 4);
-         rgba[ 0] = pixel[ 0] / 255.0;
-         rgba[ 1] = pixel[ 1] / 255.0;
-         rgba[ 2] = pixel[ 2] / 255.0;
-         rgba[ 3] = pixel[ 3] / 255.0;
-         return( 1);
-      }
-
-   case CGBitmapEncodingMonochromeFloats  :
-      {
-         float   *pixel;
-
-         pixel    = (float *) ((char *) bytes + (point.y * stride)) + point.x;
-         rgba[ 0] =
-         rgba[ 1] =
-         rgba[ 2] = pixel[ 0];
-         rgba[ 3] = 1.0f;
-         return( 1);
-      }
-
-   case CGBitmapEncodingRGBFloats  :
-      {
-         float   *pixel;
-
-         pixel    = (float *) ((char *) bytes + (point.y * stride)) + (point.x * 3);
-         rgba[ 0] = pixel[ 0];
-         rgba[ 1] = pixel[ 1];
-         rgba[ 2] = pixel[ 2];
-         rgba[ 3] = 1.0f;
-         return( 1);
-      }
-
-   case CGBitmapEncodingRGBAFloats :
-      {
-         float   *pixel;
-
-         pixel    = (float *) ((char *) bytes + (point.y * stride)) + (point.x * 4);
-         rgba[ 0] = pixel[ 0];
-         rgba[ 1] = pixel[ 1];
-         rgba[ 2] = pixel[ 2];
-         rgba[ 3] = pixel[ 3];
-         return( 1);
-      }
-   }
+   pixel = (char *) bytes + (point.y * stride) +
+           (point.x * CGBitmapEncodingGetPixelSize( encoding));
+   (*srcIO)( pixel, rgba, encoding);
+   return( 1);
 
 fail:
    rgba[ 0] = 0.0f;
@@ -709,6 +859,221 @@ fail:
    rgba[ 2] = 0.0f;
    rgba[ 3] = 0.0f;
    return( 0);
+}
+
+
+//
+// A float colour component to a byte, clamped. Same rounding as
+// byteFromColorComponent in MulleCGCairo, so both produce identical bytes.
+//
+static unsigned char   byteFromFloatComponent( float value)
+{
+   assert( isfinite( value));  // a non-finite sample is a bug further up
+
+   if( value <= 0.0f)
+      return( 0);
+   if( value >= 1.0f)
+      return( 255);
+   return( (unsigned char) (value * 255.0f + 0.5f));
+}
+
+
+//
+// A premultiplied byte component back to straight alpha, clamped. value is
+// in [0, alpha], the result is (value / alpha) * 255 rounded to nearest,
+// which is what the float path computes as value * 255 + 0.5 truncated.
+//
+static unsigned char   unpremultiplyByte( unsigned int value, unsigned int alpha)
+{
+   unsigned int   result;
+
+   result = (2u * value * 255u + alpha) / (2u * alpha);
+   return( result > 255u ? 255 : (unsigned char) result);
+}
+
+
+//
+// One four component byte pixel to straight RGBA bytes.
+//
+static void   RGBAOrderBytesToRGBABytes( unsigned char *dst,
+                                         unsigned char *src,
+                                         int channelOrder,
+                                         int premultiplied)
+{
+   unsigned char   r;
+   unsigned char   g;
+   unsigned char   b;
+   unsigned char   a;
+
+   switch( channelOrder)
+   {
+   case CGBitmapEncodingChannelOrderBGRA :
+      b = src[ 0];
+      g = src[ 1];
+      r = src[ 2];
+      a = src[ 3];
+      break;
+
+   case CGBitmapEncodingChannelOrderARGB :
+      a = src[ 0];
+      r = src[ 1];
+      g = src[ 2];
+      b = src[ 3];
+      break;
+
+   case CGBitmapEncodingChannelOrderABGR :
+      a = src[ 0];
+      b = src[ 1];
+      g = src[ 2];
+      r = src[ 3];
+      break;
+
+   default :
+      r = src[ 0];
+      g = src[ 1];
+      b = src[ 2];
+      a = src[ 3];
+      break;
+   }
+
+   if( premultiplied && a != 255)
+   {
+      if( ! a)
+      {
+         r = g = b = 0;
+      }
+      else
+      {
+         r = unpremultiplyByte( r, a);
+         g = unpremultiplyByte( g, a);
+         b = unpremultiplyByte( b, a);
+      }
+   }
+
+   dst[ 0] = r;
+   dst[ 1] = g;
+   dst[ 2] = b;
+   dst[ 3] = a;
+}
+
+
+int   CGBitmapGetRGBABytes( struct CGBitmap bitmap,
+                            struct CGPixelRect rect,
+                            void *bytes,
+                            NSInteger stride)
+{
+   struct CGBitmapInfo   info;
+   CGBitmapEncoding      encoding;
+   IO_function_t         srcIO;
+   unsigned char         *src;
+   unsigned char         *dstLine;
+   unsigned char         *dst;
+   unsigned char         *p;
+   NSInteger             pixelSize;
+   NSInteger             rowStride;
+   NSInteger             x0;
+   NSInteger             y0;
+   NSInteger             w;
+   NSInteger             h;
+   NSInteger             y;
+   NSInteger             x;
+   int                   channelOrder;
+   int                   premultiplied;
+   int                   fast;
+   float                 rgba[ 4];
+
+   if( ! bytes || CGBitmapIsNull( bitmap))
+      return( 0);
+
+   info = bitmap.info;
+   x0   = rect.origin.x;
+   y0   = rect.origin.y;
+   w    = rect.size.width;
+   h    = rect.size.height;
+
+   if( w < 1 || h < 1)
+      return( 0);
+
+   if( x0 < 0)
+   {
+      w += x0;
+      x0 = 0;
+   }
+   if( y0 < 0)
+   {
+      h += y0;
+      y0 = 0;
+   }
+   if( x0 + w > info.size.width)
+      w = info.size.width - x0;
+   if( y0 + h > info.size.height)
+      h = info.size.height - y0;
+   if( w < 1 || h < 1)
+      return( 0);
+
+   if( ! stride)
+      stride = w * 4;
+
+   //
+   // flipped encodings are read bottom to top, so start at the last line and
+   // walk backwards
+   //
+   encoding  = info.encoding;
+   src       = bitmap.bytes;
+   rowStride = info.stride;
+   if( CGBitmapEncodingIsFlipped( encoding))
+   {
+      encoding  = CGBitmapEncodingByFlipping( encoding);
+      src       = &((unsigned char *) bitmap.bytes)[ (info.size.height - 1) * info.stride];
+      rowStride = - info.stride;
+   }
+
+   pixelSize = CGBitmapEncodingGetPixelSize( encoding);
+   fast      = CGBitmapEncodingGetNumberOfColorComponents( encoding) == 4 &&
+               ! CGBitmapEncodingIsFP( encoding);
+   if( fast)
+   {
+      channelOrder  = CGBitmapEncodingGetChannelOrder( encoding);
+      premultiplied = CGBitmapEncodingIsPremultipliedAlpha( encoding);
+   }
+   else
+   {
+      srcIO = IOFunctionForReadingEncoding( encoding);
+      if( ! srcIO)
+         return( 0);
+   }
+
+   for( y = 0; y < h; y++)
+   {
+      p       = src + (y0 + y) * rowStride + x0 * pixelSize;
+      dstLine = &((unsigned char *) bytes)[ y * stride];
+      dst     = dstLine;
+
+      if( fast)
+      {
+         for( x = 0; x < w; x++)
+         {
+            RGBAOrderBytesToRGBABytes( dst, p, channelOrder, premultiplied);
+            p   += 4;
+            dst += 4;
+         }
+      }
+      else
+      {
+         for( x = 0; x < w; x++)
+         {
+            (*srcIO)( p, rgba, encoding);
+            dst[ 0] = byteFromFloatComponent( rgba[ 0]);
+            dst[ 1] = byteFromFloatComponent( rgba[ 1]);
+            dst[ 2] = byteFromFloatComponent( rgba[ 2]);
+            dst[ 3] = byteFromFloatComponent( rgba[ 3]);
+            p   += pixelSize;
+            dst += 4;
+         }
+      }
+   }
+
+   return( 1);
 }
 
 
@@ -786,6 +1151,22 @@ char   *CGBitmapEncodingUTF8String( CGBitmapEncoding encoding)
    case CGBitmapEncodingFlipYRGBBytes         : return( "CGBitmapEncodingFlipYRGBBytes");
    case CGBitmapEncodingRGBFloats             : return( "CGBitmapEncodingRGBFloats");
    case CGBitmapEncodingFlipYRGBFloats        : return( "CGBitmapEncodingFlipYRGBFloats");
+
+   case CGBitmapEncodingBGRABytes             : return( "CGBitmapEncodingBGRABytes");
+   case CGBitmapEncodingFlipYBGRABytes        : return( "CGBitmapEncodingFlipYBGRABytes");
+   case CGBitmapEncodingARGBBytes             : return( "CGBitmapEncodingARGBBytes");
+   case CGBitmapEncodingFlipYARGBBytes        : return( "CGBitmapEncodingFlipYARGBBytes");
+   case CGBitmapEncodingABGRBytes             : return( "CGBitmapEncodingABGRBytes");
+   case CGBitmapEncodingFlipYABGRBytes        : return( "CGBitmapEncodingFlipYABGRBytes");
+
+   case CGBitmapEncodingRGBAPremultipliedBytes           : return( "CGBitmapEncodingRGBAPremultipliedBytes");
+   case CGBitmapEncodingFlipYRGBAPremultipliedBytes      : return( "CGBitmapEncodingFlipYRGBAPremultipliedBytes");
+   case CGBitmapEncodingBGRAPremultipliedBytes           : return( "CGBitmapEncodingBGRAPremultipliedBytes");
+   case CGBitmapEncodingFlipYBGRAPremultipliedBytes      : return( "CGBitmapEncodingFlipYBGRAPremultipliedBytes");
+   case CGBitmapEncodingARGBPremultipliedBytes           : return( "CGBitmapEncodingARGBPremultipliedBytes");
+   case CGBitmapEncodingFlipYARGBPremultipliedBytes      : return( "CGBitmapEncodingFlipYARGBPremultipliedBytes");
+   case CGBitmapEncodingABGRPremultipliedBytes           : return( "CGBitmapEncodingABGRPremultipliedBytes");
+   case CGBitmapEncodingFlipYABGRPremultipliedBytes      : return( "CGBitmapEncodingFlipYABGRPremultipliedBytes");
    }
    return( "???");
 }

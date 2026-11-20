@@ -1,6 +1,8 @@
 <!-- keywords: geometry, path, bitmap, layout, quadtree, color -->
 # mulle-gfx
 
+Umbrella for geometry, paths, bitmaps/colors, layout, and quadtrees.
+
 Use this umbrella topic when you are touching the exported `#include <mulle-gfx/mulle-gfx.h>` surface and need the local rules that span geometry, paths, bitmaps/colors, and manual layout/spatial lookup.
 
 ## Understand first

@@ -134,17 +134,38 @@ static inline CGAffineTransform   CGAffineTransformMakeSkewYInline( CAAngle sy)
 static inline CGAffineTransform   _CGAffineTransformMakeRotationRadiansInline( CGFloat radians, CGFloat tooSmall)
 {
    CGAffineTransform   ret;
+   CGFloat             quarter;
+   int                 index;
 
-   if( CG_ANGLE_IS_NEAR( radians, ((CGFloat) 3.14159265358979323846f / 2.0f), tooSmall))
+   // Snap to the nearest quarter turn if we are within tooSmall radians of it.
+   // All four quadrants need this, not just 90 degrees: sinf( CA_2xPI) is
+   // 1.7e-07 rather than 0, so an unsnapped full turn rotates its input by a
+   // hair and grows the bounding box of a rotated rect.
+   // Reduce first: the snap casts quarter to int, which is undefined for
+   // large angles. For |radians| < 2*PI this is exact, so ordinary angles
+   // keep their existing result.
+   radians = fmodf( radians, M_PI_2f * 4.0f);
+   quarter = roundf( radians / M_PI_2f);
+   if( fabsf( radians - quarter * M_PI_2f) <= tooSmall)
    {
-      ret.a  = 0;
-      ret.b  = 1.0f;
-      ret.c  = -1.0f;
-      ret.d  = 0.0f;
-      ret.tx = 0.0f;
-      ret.ty = 0.0f;
+      index = (int) quarter % 4;
+      if( index < 0)
+         index += 4;
 
-      return ret;
+      switch( index)
+      {
+      case 1  :  ret.a =  0.0f; ret.b =  1.0f; break;
+      case 2  :  ret.a = -1.0f; ret.b =  0.0f; break;
+      case 3  :  ret.a =  0.0f; ret.b = -1.0f; break;
+      default :  ret.a =  1.0f; ret.b =  0.0f; break;
+      }
+
+      ret.c  = -ret.b;
+      ret.d  =  ret.a;
+      ret.tx =  0.0f;
+      ret.ty =  0.0f;
+
+      return( ret);
    }
 
    ret.a  = cosf( radians);
@@ -308,11 +329,10 @@ static inline CGPoint
 static inline CGSize
    CGSizeApplyAffineTransformInline( CGSize size, CGAffineTransform t)
 {
-   // TODO: not sure why we cast to double here and not elsewhere
     return( (CGSize)
     {
-        .width  = (CGFloat) ((double) t.a * size.width + (double) t.c * size.height),
-        .height = (CGFloat) ((double) t.b * size.width + (double) t.d * size.height)
+        .width  = t.a * size.width + t.c * size.height,
+        .height = t.b * size.width + t.d * size.height
     });
 }
 
@@ -320,13 +340,44 @@ static inline CGSize
 //
 // This can pretty big...
 //
+//
+// Core Graphics returns the smallest rectangle that contains the four
+// transformed corners. For translation and non-negative scaling that bounding
+// box is the transformed origin plus the linear part applied to the size, so
+// that path is kept: it is faster and bit-identical to previous releases.
+// Rotation, skew and mirroring need the corners.
+//
 static inline CGRect
    CGRectApplyAffineTransformInline( CGRect rect, CGAffineTransform t)
 {
-   CGRect   result;
+   CGPoint   p[ 4];
+   CGRect    result;
 
-   result.origin = CGPointApplyAffineTransformInline( rect.origin, t);
-   result.size   = CGSizeApplyAffineTransformInline( rect.size, t);
+   if( t.b == 0.0 && t.c == 0.0 && t.a >= 0.0 && t.d >= 0.0 &&
+       rect.size.width >= 0.0 && rect.size.height >= 0.0)
+   {
+      result.origin = CGPointApplyAffineTransformInline( rect.origin, t);
+      result.size   = CGSizeApplyAffineTransformInline( rect.size, t);
+      return( result);
+   }
+
+   p[ 0] = CGPointApplyAffineTransformInline( CGPointMake( rect.origin.x,
+                                                          rect.origin.y), t);
+   p[ 1] = CGPointApplyAffineTransformInline( CGPointMake( rect.origin.x + rect.size.width,
+                                                          rect.origin.y), t);
+   p[ 2] = CGPointApplyAffineTransformInline( CGPointMake( rect.origin.x + rect.size.width,
+                                                          rect.origin.y + rect.size.height), t);
+   p[ 3] = CGPointApplyAffineTransformInline( CGPointMake( rect.origin.x,
+                                                          rect.origin.y + rect.size.height), t);
+
+   result.origin.x = CGFloatMinimum( CGFloatMinimum( p[ 0].x, p[ 1].x),
+                                     CGFloatMinimum( p[ 2].x, p[ 3].x));
+   result.origin.y = CGFloatMinimum( CGFloatMinimum( p[ 0].y, p[ 1].y),
+                                     CGFloatMinimum( p[ 2].y, p[ 3].y));
+   result.size.width  = CGFloatMaximum( CGFloatMaximum( p[ 0].x, p[ 1].x),
+                                        CGFloatMaximum( p[ 2].x, p[ 3].x)) - result.origin.x;
+   result.size.height = CGFloatMaximum( CGFloatMaximum( p[ 0].y, p[ 1].y),
+                                        CGFloatMaximum( p[ 2].y, p[ 3].y)) - result.origin.y;
 
    return( result);
 }

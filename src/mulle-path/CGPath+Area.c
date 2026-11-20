@@ -52,7 +52,6 @@ float   _CGPathCalculateAreaForCommands( float *commands, unsigned int count)
          {
             // Add final segment back to first point
             area += (prev_point.x * first_point.y - first_point.x * prev_point.y);
-            area  = fabsf( area);  // Make sure area is positive (clockwise)
          }
 
          current_point  = CGPointMake( *f, *(f + 1));
@@ -210,9 +209,102 @@ float   _CGPathCalculateAreaForCommands( float *commands, unsigned int count)
    // If we ended without a close command, close it implicitly
    if( is_in_subpath && ! is_first_point)
    {
-      area += (prev_point.x * first_point.y - first_point.x * prev_point.y);  // Flipped sign
-      area  = fabsf( area);  // Make sure area is positive (clockwise)
+      area += (prev_point.x * first_point.y - first_point.x * prev_point.y);
    }
 
    return( area * 0.5f);
+}
+
+
+
+//
+// Signed area of a single subpath. subpathStartIndex is the index into the
+// float array of the subpath's CGPathMoveCommand, as returned by
+// CGPathFindSubpathIndices.
+//
+float   CGPathCalculateSubpathArea( CGPath *path, unsigned int subpathStartIndex)
+{
+   unsigned int   count;
+   unsigned int   length;
+   unsigned int   size;
+   float         *f;
+   float         *floats;
+   float         *sentinel;
+   float         *start;
+
+   if( ! path)
+      return( 0.0f);
+
+   count  = _mulle_floatarray_get_count( &path->_floats);
+   floats = _mulle_floatarray_get_floats( &path->_floats);
+
+   if( subpathStartIndex >= count)
+      return( 0.0f);
+
+   start = &floats[ subpathStartIndex];
+   if( (int) *start != CGPathMoveCommand)
+      return( 0.0f);
+
+   // the subpath ends where the next one begins
+   sentinel = &floats[ count];
+   for( f = start; f < sentinel; )
+   {
+      if( f != start && (int) *f == CGPathMoveCommand)
+         break;
+
+      size = _CGPathCommandFloats( (int) *f);
+      if( ! size)
+         break;
+
+      f += size;
+   }
+
+   length = (unsigned int) (f - start);
+   return( _CGPathCalculateAreaForCommands( start, length));
+}
+
+
+//
+// Returns an array of float indices, each one pointing at the
+// CGPathMoveCommand that starts a subpath. The array is allocated with the
+// default allocator and is owned by the caller.
+//
+unsigned int   *CGPathFindSubpathIndices( CGPath *path, unsigned int *outCount)
+{
+   unsigned int   count;
+   unsigned int   i;
+   unsigned int   n;
+   unsigned int   size;
+   unsigned int  *indices;
+   float         *floats;
+
+   if( outCount)
+      *outCount = 0;
+
+   if( ! path)
+      return( NULL);
+
+   count  = _mulle_floatarray_get_count( &path->_floats);
+   floats = _mulle_floatarray_get_floats( &path->_floats);
+
+   // every subpath needs at least a move command
+   indices = mulle_allocator_malloc( NULL, (count / 3 + 1) * sizeof( unsigned int));
+
+   n = 0;
+   for( i = 0; i < count; )
+   {
+      if( (int) floats[ i] == CGPathMoveCommand)
+         indices[ n++] = i;
+
+      size = _CGPathCommandFloats( (int) floats[ i]);
+      if( ! size)
+         break;
+
+      i += size;
+   }
+
+   if( outCount)
+      *outCount = n;
+
+   return( indices);
 }

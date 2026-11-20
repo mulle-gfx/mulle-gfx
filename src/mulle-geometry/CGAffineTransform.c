@@ -182,9 +182,11 @@ CGRect   _CGRectRotate( CGRect rect, CARotation rotation)
    CGAffineTransform   xform;
 
    center = CGRectGetCenterPoint( rect);
-   xform  = CGAffineTransformMakeTranslationInline( CGPointNegate( center));
+   // T(c) is applied last, T(-c) first: the rect is rotated about its own
+   // centre. The opposite order rotates about the negated centre.
+   xform  = CGAffineTransformMakeTranslationInline( center);
    xform  = CGAffineTransformConcatInline( CGAffineTransformMakeRotationInline( rotation), xform);
-   xform  = CGAffineTransformConcatInline( CGAffineTransformMakeTranslationInline( center), xform);
+   xform  = CGAffineTransformConcatInline( CGAffineTransformMakeTranslationInline( CGPointNegate( center)), xform);
    return( CGRectApplyAffineTransform( rect, xform));
 }
 

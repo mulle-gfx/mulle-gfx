@@ -364,8 +364,8 @@ void   CGRectDivide( CGRect rect,
                 slice->size.width = amount;
             }
             break;
-        default:
-            // handle edge == 0 as MinXEdge for Apple CoreGraphics compatibility
+        case 0:
+            // 0 is Apple CoreGraphics' CGRectMinXEdge, handle it as MinXEdge
             amount = (amount > rect.size.width) ? rect.size.width : amount;
             remainder->origin.x += amount;
             if (amount >= rect.size.width) {
@@ -374,6 +374,12 @@ void   CGRectDivide( CGRect rect,
                 slice->size.width = amount;
                 remainder->size.width -= amount;
             }
+            break;
+        default:
+            // unknown edge, do not silently produce a left hand slice
+            assert( 0);
+            *slice     = CGRectNull;
+            *remainder = CGRectNull;
             break;
     }
 }

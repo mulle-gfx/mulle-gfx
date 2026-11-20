@@ -64,11 +64,13 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 - **Purpose:** Encodes pixel format information in a single integer value using bitfields.
 - **Bitfield Layout:**
   ```
-  | pppppp | xxxxffffobbbtnnn | ssssssss |
+  | pppppp | xaccffffobbbtnnn | ssssssss |
   | bits   | meaning          | bytes    |
   ```
   - `p`: palette size (bits 24-29)
-  - `x`: unused (bits 20-23)
+  - `x`: unused (bit 23)
+  - `a`: premultiplied alpha (bit 22) — 0=straight, 1=premultiplied
+  - `c`: channel order (bits 20-21) — 0=RGBA, 1=BGRA, 2=ARGB, 3=ABGR
   - `f`: color space/format (bits 16-19) — 0=RGB, 1=HSV
   - `o`: flip flag (bit 15) — 0=normal, 1=Y-flipped
   - `b`: component size (bits 12-14) — 0=char/float, 1=int16/double, 2=int32, 3=int64
@@ -88,6 +90,9 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   - `CGBitmapEncodingFlipYMonochromeBytes` — grayscale flipped
   - `CGBitmapEncodingMonochromeFloats` — grayscale, 1 float per pixel
   - `CGBitmapEncodingFlipYMonochromeFloats` — grayscale floats flipped
+  - `CGBitmapEncodingBGRABytes` / `CGBitmapEncodingARGBBytes` / `CGBitmapEncodingABGRBytes` — alternate channel orders
+  - `CGBitmapEncodingRGBAPremultipliedBytes` and BGRA/ARGB/ABGR premultiplied variants
+  - `CGBitmapEncodingNativeARGB32` — Cairo-native ARGB32 bytes (BGRA on little-endian, ARGB on big-endian), premultiplied
   - `CGBitmapEncodingUnknown` — invalid/unknown encoding (value 0)
 - **Query Functions:**
   - `CGBitmapEncodingGetNumberOfColorComponents(e)` — returns 0-4 (0 for palette)
@@ -99,16 +104,22 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   - `CGBitmapEncodingIsFlipped(e)` — true if Y-flipped
   - `CGBitmapEncodingIsFP(e)` — true if floating-point
   - `CGBitmapEncodingGetColorSpace(e)` — 0=RGB, 1=HSV, etc.
+  - `CGBitmapEncodingGetChannelOrder(e)` — 0=RGBA, 1=BGRA, 2=ARGB, 3=ABGR
+  - `CGBitmapEncodingIsPremultipliedAlpha(e)` — true if alpha is premultiplied
 - **Convenience Predicates:**
-  - `CGBitmapEncodingIsRGBABytes(e)` — includes both normal and flipped
-  - `CGBitmapEncodingIsRGBAFloats(e)` — includes both normal and flipped
-  - `CGBitmapEncodingIsRGBA(e)` — any RGBA format
+  - `CGBitmapEncodingIsRGBABytes(e)` — canonical straight-alpha RGBA bytes, normal or flipped
+  - `CGBitmapEncodingIsRGBAFloats(e)` — canonical straight-alpha RGBA floats, normal or flipped
+  - `CGBitmapEncodingIsRGBA(e)` — any canonical RGBA format
+  - `CGBitmapEncodingIsRGBAOrder(e)` — RGBA channel order regardless of alpha mode
   - `CGBitmapEncodingIsMonochromeBytes(e)` — includes both normal and flipped
   - `CGBitmapEncodingIsMonochromeFloats(e)` — includes both normal and flipped
   - `CGBitmapEncodingIsMonochrome(e)` — any monochrome format
 - **Manipulation Functions:**
   - `CGBitmapEncodingByFlipping(e)` — toggles flip bit
   - `CGBitmapEncodingByRemovingFlipping(e)` — clears flip bit
+  - `CGBitmapEncodingWithChannelOrder(e, order)` — replaces channel order
+  - `CGBitmapEncodingWithPremultipliedAlpha(e)` — sets premultiplied alpha
+  - `CGBitmapEncodingByRemovingPremultipliedAlpha(e)` — clears premultiplied alpha
   - `CGBitmapEncodingCompareColorQuality(a, b)` — returns -1/0/1 based on color depth
 - **String Conversion:**
   - `CGBitmapEncodingUTF8String(encoding)` — returns human-readable string
@@ -231,12 +242,12 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 #### Image Writing Functions
 - **Purpose:** Write RGBA bitmap data to PNG or JPEG files using stb_image_write.
 - **Functions:**
-  - `int CGBitmapWriteToPNGFile(struct CGBitmap bitmap, char *filename)` — returns 0 on success, -1 on failure; requires `CGBitmapEncodingRGBABytes` encoding
-  - `int CGBitmapWriteToJPGFile(struct CGBitmap bitmap, char *filename, int quality)` — quality 1-100; returns 0 on success, -1 on failure; requires `CGBitmapEncodingRGBABytes` encoding
-- **Notes:** These check for non-NULL bytes and RGBA bytes encoding; returns -1 with errno=EINVAL otherwise. PNG output optionally uses zlib compression if `<zlib.h>` is available at compile time.
+  - `int CGBitmapWriteToPNGFile(struct CGBitmap bitmap, char *filename)` — returns 0 on success, -1 on failure
+  - `int CGBitmapWriteToJPGFile(struct CGBitmap bitmap, char *filename, int quality)` — quality 1-100; returns 0 on success, -1 on failure
+- **Notes:** These accept any supported encoding and canonicalize alternate channel orders, premultiplied alpha, and flipped bitmaps to tightly packed straight-alpha RGBA before writing. Returns -1 with errno=EINVAL if conversion fails. PNG output optionally uses zlib compression if `<zlib.h>` is available at compile time.
 
 #### STB Conversion (Internal)
-- `int _CGBitmapConvertSTB(struct CGBitmap dstImage, struct CGBitmap srcImage)` — low-level STB-based pixel format conversion and resize between two pre-allocated CGBitmap structs; used internally by `CGBitmapConvert` for geometry changes. Uses stb_image_resize2.
+- `int _CGBitmapConvertSTB(struct CGBitmap dstImage, struct CGBitmap srcImage)` — low-level STB-based pixel format conversion and resize between two pre-allocated CGBitmap structs; used internally by `CGBitmapConvert` for geometry changes. Uses stb_image_resize2 and declines encodings with non-RGBA channel order or premultiplied alpha.
 
 #### Global Allocators
 - `struct mulle_allocator mulle_stb_allocator` — allocator used by stb_image for loading (frees via `stbi_image_free`; calloc/reallocarray abort)
@@ -256,7 +267,7 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 
 - **CGBitmapEncoding Operations:** O(1) bitfield manipulation, inline functions with minimal branching.
 - **Bitmap Info Calculations:** O(1) pointer arithmetic for offset calculations, no memory allocation.
-- **CGBitmapConvert:** O(width × height). For same-size no-change: O(1) memcpy. For stride-only change: O(height) memcpy per scanline. For encoding-only change (same size): O(width × height) per-pixel read-then-write. For geometry changes: uses stb_image_resize2 (when available) or falls back to nearest-neighbor sampling. Always allocates new bitmap.
+- **CGBitmapConvert:** O(width × height). For same-size no-change: O(1) memcpy. For stride-only change: O(height) memcpy per scanline. For encoding-only change (same size): O(width × height) per-pixel read-then-write. For geometry changes: uses stb_image_resize2 when both encodings are RGBA-order with straight alpha, otherwise falls back to nearest-neighbor sampling. Always allocates new bitmap.
 - **CGBitmapColorAverage1x1AtPoint:** O(1) bilinear interpolation with boundary clamping (reads up to 4 neighboring pixels).
 - **BMP Writing:** O(width × height) scanline-by-scanline write, no buffering optimization.
 - **PNG/JPEG Writing:** Via stb_image_write; PNG uses zlib deflate (or custom `STBIW_ZLIB_COMPRESS` via zlib), JPEG uses DCT-based compression.
@@ -284,7 +295,8 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 - **Out-of-bounds access:** Pixel access functions assert bounds in debug but may crash in release.
 - **Encoding mismatch:** Don't assume encoding without checking; use predicate functions.
 - **BMP for debugging only:** The BMP writer is not optimized and has limited format support.
-- **PNG/JPEG encoding requirement:** `CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` require `CGBitmapEncodingRGBABytes`; convert first if using a different format.
+- **PNG/JPEG canonicalization:** `CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` convert alternate layouts to straight-alpha RGBA automatically; do not pre-convert unless you want to inspect the converted bitmap.
+- **Premultiplied alpha:** Straight and premultiplied RGBA are distinct encodings. Use the explicit `...PremultipliedBytes` variants; converting to/from them unpremultiplies/premultiplies per pixel.
 
 ### Idiomatic Usage
 - **Initialize static bitmaps:** Use `CGBitmapStaticRGBABytesData()` for stack arrays of RGBA bytes, or `CGBitmapStaticRGBAFloatsData()` for float arrays.

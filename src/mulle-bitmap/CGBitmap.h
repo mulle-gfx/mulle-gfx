@@ -320,6 +320,26 @@ int  _CGBitmapGetPixelRGBAFloatComponents( struct CGBitmap *bitmap,
                                            struct CGPixelPoint point,
                                            float rgba[ 4]);
 
+
+//
+// Batch pixel read. Writes the pixels of `rect` as straight RGBA bytes into
+// `bytes`, clipping the rect to the bitmap. Clipping packs: rows or columns
+// that fall outside the bitmap are dropped and the surviving pixels are
+// written from the start of `bytes`, so the result is always a compact
+// clipped width x clipped height block, not an offset preserving picture of
+// `rect`. `stride` is the distance between two destination lines, 0 means
+// clipped width * 4. Returns 1 if pixels were written, 0 otherwise.
+//
+// Four component byte sources are shuffled and unpremultiplied in integers,
+// so a readback of e.g. a native ARGB32 framebuffer never enters the float
+// representation that _CGBitmapGetPixelRGBAFloatComponents uses.
+//
+MULLE__BITMAP_GLOBAL
+int   CGBitmapGetRGBABytes( struct CGBitmap bitmap,
+                            struct CGPixelRect rect,
+                            void *bytes,
+                            NSInteger stride);
+
 MULLE__BITMAP_GLOBAL
 void   CGBitmapColorAverage1x1AtPoint( struct CGBitmap bitmap, float x, float y, float rgba[ 4]);
 

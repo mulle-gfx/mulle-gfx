@@ -191,7 +191,7 @@ struct CGPixelRect   CGPixelRectUnion( struct CGPixelRect r1,
 // CGBitmapEncodingFlipYRGBABytes. But occasionally it needs to handle other
 // formats as well.
 //
-// | pppppp | xxxxffffobbbtnnn | ssssssss |
+// | pppppp | xaccffffobbbtnnn | ssssssss |
 // |--------|------------------|----------|
 // | 222222 | 2222111111111100 | 00000000 |
 // | 987654 | 3210987654321098 | 76543210 |
@@ -204,6 +204,8 @@ struct CGPixelRect   CGPixelRectUnion( struct CGPixelRect r1,
 // o: 0 not flipped, 1 flipped
 // f: 0 RGB(A)
 // f: 1 HSV
+// c: channel order 0:RGBA 1:BGRA 2:ARGB 3:ABGR
+// a: 0 straight alpha, 1 premultiplied alpha
 // x: unused
 
 #define CGBitmapEncodingMakeHi( f, o, b, t, n) \
@@ -248,6 +250,66 @@ enum CGBitmapEncoding
 
 
 typedef uintptr_t   CGBitmapEncoding;
+
+
+enum CGBitmapEncodingChannelOrder
+{
+   CGBitmapEncodingChannelOrderRGBA = 0,
+   CGBitmapEncodingChannelOrderBGRA = 1,
+   CGBitmapEncodingChannelOrderARGB = 2,
+   CGBitmapEncodingChannelOrderABGR = 3
+};
+
+
+#define CGBitmapEncodingChannelOrderShift   20
+#define CGBitmapEncodingChannelOrderMask    ((CGBitmapEncoding) 0x3 << CGBitmapEncodingChannelOrderShift)
+#define CGBitmapEncodingPremultipliedAlpha  ((CGBitmapEncoding) 0x1 << 22)
+
+//
+// Byte-order variants. These are byte-order names, not CPU endianness:
+// BGRA is the byte layout of little-endian ARGB32, ARGB is the byte layout
+// of big-endian ARGB32.
+//
+#define CGBitmapEncodingBGRABytes \
+   (CGBitmapEncodingRGBABytes | ((CGBitmapEncoding) CGBitmapEncodingChannelOrderBGRA << CGBitmapEncodingChannelOrderShift))
+#define CGBitmapEncodingFlipYBGRABytes \
+   (CGBitmapEncodingFlipYRGBABytes | ((CGBitmapEncoding) CGBitmapEncodingChannelOrderBGRA << CGBitmapEncodingChannelOrderShift))
+#define CGBitmapEncodingARGBBytes \
+   (CGBitmapEncodingRGBABytes | ((CGBitmapEncoding) CGBitmapEncodingChannelOrderARGB << CGBitmapEncodingChannelOrderShift))
+#define CGBitmapEncodingFlipYARGBBytes \
+   (CGBitmapEncodingFlipYRGBABytes | ((CGBitmapEncoding) CGBitmapEncodingChannelOrderARGB << CGBitmapEncodingChannelOrderShift))
+#define CGBitmapEncodingABGRBytes \
+   (CGBitmapEncodingRGBABytes | ((CGBitmapEncoding) CGBitmapEncodingChannelOrderABGR << CGBitmapEncodingChannelOrderShift))
+#define CGBitmapEncodingFlipYABGRBytes \
+   (CGBitmapEncodingFlipYRGBABytes | ((CGBitmapEncoding) CGBitmapEncodingChannelOrderABGR << CGBitmapEncodingChannelOrderShift))
+
+#define CGBitmapEncodingRGBAPremultipliedBytes \
+   (CGBitmapEncodingRGBABytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingFlipYRGBAPremultipliedBytes \
+   (CGBitmapEncodingFlipYRGBABytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingBGRAPremultipliedBytes \
+   (CGBitmapEncodingBGRABytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingFlipYBGRAPremultipliedBytes \
+   (CGBitmapEncodingFlipYBGRABytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingARGBPremultipliedBytes \
+   (CGBitmapEncodingARGBBytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingFlipYARGBPremultipliedBytes \
+   (CGBitmapEncodingFlipYARGBBytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingABGRPremultipliedBytes \
+   (CGBitmapEncodingABGRBytes | CGBitmapEncodingPremultipliedAlpha)
+#define CGBitmapEncodingFlipYABGRPremultipliedBytes \
+   (CGBitmapEncodingFlipYABGRBytes | CGBitmapEncodingPremultipliedAlpha)
+
+//
+// The native memory layout of a Cairo ARGB32 image surface. Cairo's format is
+// logically ARGB32 with premultiplied alpha, but the bytes are B,G,R,A on
+// little-endian CPUs and A,R,G,B on big-endian CPUs.
+//
+#if defined( __BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+# define CGBitmapEncodingNativeARGB32   CGBitmapEncodingARGBPremultipliedBytes
+#else
+# define CGBitmapEncodingNativeARGB32   CGBitmapEncodingBGRAPremultipliedBytes
+#endif
 
 
 static inline int  CGBitmapEncodingGetNumberOfColorComponents( CGBitmapEncoding e)
@@ -350,9 +412,52 @@ static inline int  CGBitmapEncodingIsFP( CGBitmapEncoding e)
 }
 
 
+static inline int   CGBitmapEncodingGetChannelOrder( CGBitmapEncoding e)
+{
+   return( (int) ((e & CGBitmapEncodingChannelOrderMask) >>
+                  CGBitmapEncodingChannelOrderShift));
+}
+
+
+static inline CGBitmapEncoding
+   CGBitmapEncodingWithChannelOrder( CGBitmapEncoding e,
+                                     enum CGBitmapEncodingChannelOrder order)
+{
+   return( (e & ~CGBitmapEncodingChannelOrderMask) |
+           ((CGBitmapEncoding) order << CGBitmapEncodingChannelOrderShift));
+}
+
+
+static inline int   CGBitmapEncodingIsPremultipliedAlpha( CGBitmapEncoding e)
+{
+   return( (e & CGBitmapEncodingPremultipliedAlpha) != 0);
+}
+
+
+static inline CGBitmapEncoding
+   CGBitmapEncodingWithPremultipliedAlpha( CGBitmapEncoding e)
+{
+   return( e | CGBitmapEncodingPremultipliedAlpha);
+}
+
+
+static inline CGBitmapEncoding
+   CGBitmapEncodingByRemovingPremultipliedAlpha( CGBitmapEncoding e)
+{
+   return( e & ~CGBitmapEncodingPremultipliedAlpha);
+}
+
+
 static inline int  CGBitmapEncodingGetColorSpace( CGBitmapEncoding e)
 {
-   return( CGBitmapEncodingGetHi( e) >> 8);
+   return( (CGBitmapEncodingGetHi( e) >> 8) & 0xF);
+}
+
+
+static inline int   CGBitmapEncodingIsRGBAOrder( CGBitmapEncoding e)
+{
+   return( CGBitmapEncodingGetChannelOrder( e) ==
+           CGBitmapEncodingChannelOrderRGBA);
 }
 
 

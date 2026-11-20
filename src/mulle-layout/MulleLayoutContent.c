@@ -266,7 +266,6 @@ CGAffineTransform   CGAffineTransformMakeWithContentMode( CGContentMode contentM
    CGVector     finalScale;
    CGRect       placed;
    CGFloat      radians;
-   CGPoint      rotatedSourceOffset;
    CGFloat      sinTheta;
    CARotation   totalRotation;
    CGPoint      translate;
@@ -296,15 +295,17 @@ CGAffineTransform   CGAffineTransformMakeWithContentMode( CGContentMode contentM
    cosTheta      = cosf( radians);
    sinTheta      = sinf( radians);
 
-   // Account for the source rect origin offset with rotation
-   rotatedSourceOffset = CGPointMake(
-      sourceRect.origin.x * cosTheta - sourceRect.origin.y * sinTheta,
-      sourceRect.origin.x * sinTheta + sourceRect.origin.y * cosTheta
-   );
-
+   // Account for the source rect origin offset. The scale is applied before
+   // the rotation, so the offset must be scaled first and rotated afterwards.
+   // That is exactly a * x + c * y for the origin, so derive the translation
+   // from the matrix components (rotating then scaling is only right for a
+   // uniform scale)
+   //
    adjustedTranslate = CGPointMake(
-      translate.x - rotatedSourceOffset.x * finalScale.dx,
-      translate.y - rotatedSourceOffset.y * finalScale.dy
+      translate.x - (cosTheta * finalScale.dx * sourceRect.origin.x
+                     - sinTheta * finalScale.dy * sourceRect.origin.y),
+      translate.y - (sinTheta * finalScale.dx * sourceRect.origin.x
+                     + cosTheta * finalScale.dy * sourceRect.origin.y)
    );
 
    // Matrix form: [a  b  tx]  where a = cosθ*sx, b = sinθ*sx

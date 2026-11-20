@@ -2,20 +2,30 @@
 // Copyright (c) 2020 Nat!, Mulle kybernetiK
 //
 #include "CGPath.h"
+#include <mulle-geometry/CACubic.h>
+#include <mulle-geometry/CAQuadratic.h>
 
 
-static inline CGPoint   _bezierPointAt( CGPoint p0, CGPoint p1, CGPoint p2, CGPoint p3, float t)
+
+//
+// Curve evaluation is delegated to mulle-geometry, so that bounds, distance
+// and winding number all use the same polynomial.
+//
+static CGPoint   _bezierPointAt( CGPoint p0, CGPoint p1, CGPoint p2, CGPoint p3, CGFloat t)
 {
-   float   u;
-   float   uu;
-   float   tt;
+   CACubicBezier   bezier;
 
-   u  = 1.0f - t;
-   uu = u * u;
-   tt = t * t;
+   bezier = CACubicBezierMake( p0, p1, p2, p3);
+   return( CACubicBezierGetPoint( &bezier, t));
+}
 
-   return( CGPointMake( u * uu * p0.x + 3.0f * uu * t * p1.x + 3.0f * u * tt * p2.x + tt * t * p3.x,
-                        u * uu * p0.y + 3.0f * uu * t * p1.y + 3.0f * u * tt * p2.y + tt * t * p3.y));
+
+static CGPoint   _quadPointAt( CGPoint p0, CGPoint p1, CGPoint p2, CGFloat t)
+{
+   CAQuadraticBezier   bezier;
+
+   bezier = CAQuadraticBezierMake( p0, p1, p2);
+   return( CAQuadraticBezierGetPoint( &bezier, t));
 }
 
 
@@ -123,8 +133,6 @@ static void   _addQuadBounds( CGRect *bbox, CGPoint p0, CGPoint p1, CGPoint p2)
    float   denom_x;
    float   denom_y;
    float   t;
-   float   x;
-   float   y;
 
    // Always include endpoints
    *bbox = CGRectEnclosePoint( *bbox, p0);
@@ -139,11 +147,7 @@ static void   _addQuadBounds( CGRect *bbox, CGPoint p0, CGPoint p1, CGPoint p2)
    {
       t = (p0.x - p1.x) / denom_x;
       if( t >= 0.0f && t <= 1.0f)
-      {
-         x     = (1.0f - t) * (1.0f - t) * p0.x + 2.0f * (1.0f - t) * t * p1.x + t * t * p2.x;
-         y     = (1.0f - t) * (1.0f - t) * p0.y + 2.0f * (1.0f - t) * t * p1.y + t * t * p2.y;
-         *bbox = CGRectEnclosePoint( *bbox, CGPointMake( x, y));
-      }
+      *bbox = CGRectEnclosePoint( *bbox, _quadPointAt( p0, p1, p2, t));
    }
 
    // Check Y extrema
@@ -152,11 +156,7 @@ static void   _addQuadBounds( CGRect *bbox, CGPoint p0, CGPoint p1, CGPoint p2)
    {
       t = (p0.y - p1.y) / denom_y;
       if( t >= 0.0f && t <= 1.0f)
-      {
-         x     = (1.0f - t) * (1.0f - t) * p0.x + 2.0f * (1.0f - t) * t * p1.x + t * t * p2.x;
-         y     = (1.0f - t) * (1.0f - t) * p0.y + 2.0f * (1.0f - t) * t * p1.y + t * t * p2.y;
-         *bbox = CGRectEnclosePoint( *bbox, CGPointMake( x, y));
-      }
+      *bbox = CGRectEnclosePoint( *bbox, _quadPointAt( p0, p1, p2, t));
    }
 }
 

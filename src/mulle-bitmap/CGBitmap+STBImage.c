@@ -221,38 +221,92 @@ fail:
 
 
 
+//
+// stb_image_write expects tightly packed RGBA with straight alpha. Convert
+// anything else (BGRA, ARGB, premultiplied alpha, flipped) to that canonical
+// form first.
+//
+static int   CGBitmapPrepareCanonicalRGBA( struct CGBitmap bitmap,
+                                           struct CGBitmap *canonical)
+{
+   struct CGBitmapInfo   info;
+
+   if( bitmap.info.encoding == CGBitmapEncodingRGBABytes &&
+       bitmap.info.stride == bitmap.info.size.width * 4)
+   {
+      *canonical = bitmap;
+      return( 0);
+   }
+
+   info      = CGBitmapInfoMakeWHRGBABytes( bitmap.info.size.width,
+                                             bitmap.info.size.height);
+   *canonical = CGBitmapConvert( bitmap, info, NULL);
+   return( CGBitmapIsNull( *canonical) ? -1 : 1);
+}
+
+
 // Write CGBitmap to PNG file. Returns 0 on success, -1 on failure.
 int   CGBitmapWriteToPNGFile( struct CGBitmap bitmap, char *filename)
 {
-   if( ! bitmap.bytes || ! filename || ! CGBitmapHasRGBABytesEncoding( bitmap))
+   struct CGBitmap   canonical;
+   int               converted;
+   int               rval;
+
+   if( ! bitmap.bytes || ! filename)
    {
       errno = EINVAL;
       return( -1);
    }
-   return( stbi_write_png( filename,
-                           bitmap.info.size.width,
-                           bitmap.info.size.height,
-                           4,
-                           bitmap.bytes,
-                           bitmap.info.stride ? bitmap.info.stride
-                                             : bitmap.info.size.width * 4) ? 0 : -1);
+
+   converted = CGBitmapPrepareCanonicalRGBA( bitmap, &canonical);
+   if( converted < 0)
+   {
+      errno = EINVAL;
+      return( -1);
+   }
+
+   rval = stbi_write_png( filename,
+                          canonical.info.size.width,
+                          canonical.info.size.height,
+                          4,
+                          canonical.bytes,
+                          canonical.info.stride ? canonical.info.stride
+                                                : canonical.info.size.width * 4);
+   if( converted)
+      CGBitmapDone( canonical);
+   return( rval ? 0 : -1);
 }
 
 
 // Write CGBitmap to JPG file. quality 1-100. Returns 0 on success, -1 on failure.
 int   CGBitmapWriteToJPGFile( struct CGBitmap bitmap, char *filename, int quality)
 {
-   if( ! bitmap.bytes || ! filename || ! CGBitmapHasRGBABytesEncoding( bitmap))
+   struct CGBitmap   canonical;
+   int               converted;
+   int               rval;
+
+   if( ! bitmap.bytes || ! filename)
    {
       errno = EINVAL;
       return( -1);
    }
-   return( stbi_write_jpg( filename,
-                           bitmap.info.size.width,
-                           bitmap.info.size.height,
-                           4,
-                           bitmap.bytes,
-                           quality) ? 0 : -1);
+
+   converted = CGBitmapPrepareCanonicalRGBA( bitmap, &canonical);
+   if( converted < 0)
+   {
+      errno = EINVAL;
+      return( -1);
+   }
+
+   rval = stbi_write_jpg( filename,
+                          canonical.info.size.width,
+                          canonical.info.size.height,
+                          4,
+                          canonical.bytes,
+                          quality);
+   if( converted)
+      CGBitmapDone( canonical);
+   return( rval ? 0 : -1);
 }
 
 
@@ -278,9 +332,24 @@ static inline stbir_datatype   CGBitmapEncodingGetSTBDatatype( CGBitmapEncoding 
 }
 
 
+static inline int   CGBitmapEncodingIsSTBCompatible( CGBitmapEncoding encoding)
+{
+   return( CGBitmapEncodingIsRGBAOrder( encoding) &&
+           ! CGBitmapEncodingIsPremultipliedAlpha( encoding));
+}
+
+
 int  _CGBitmapConvertSTB( struct CGBitmap dstImage, struct CGBitmap srcImage)
 {
    STBIR_RESIZE   resize;
+
+   //
+   // STB has no notion of channel order or premultiplied alpha. Let the
+   // generic converter handle those instead of silently scrambling channels.
+   //
+   if( ! CGBitmapEncodingIsSTBCompatible( srcImage.info.encoding) ||
+       ! CGBitmapEncodingIsSTBCompatible( dstImage.info.encoding))
+      return( 0);
 
    stbir_resize_init( &resize,
                       srcImage.bytes,

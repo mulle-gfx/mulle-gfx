@@ -83,7 +83,7 @@ The library is built around a simple, efficient hexadecimal color representation
 
 #### Main Include Header
 - **Purpose:** Single header to include all mulle-hexcolor functionality.
-- **Version:** `MULLE__HEXCOLOR_VERSION` macro provides library version as `((major << 20) | (minor << 8) | patch)`.
+- **Version:** `MULLE__HEXCOLOR_VERSION` macro provides library version as `((major << 20) | (minor << 8) | patch)` (currently 0.0.3).
 - **Includes:** Brings in `CGHexColor.h`, `CGHexColorConstants.h`, `CGHexColorNames.h`, and dependency headers.
 
 #### Symbol Visibility Macros (from `generic/include.h`)

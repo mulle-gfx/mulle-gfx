@@ -183,6 +183,11 @@ void   CGPathDestroy( struct CGPath *path);
 MULLE__PATH_GLOBAL
 void   _CGPathRewindLastSubpath( struct CGPath *path);
 
+// number of floats a single command occupies in the float array,
+// 0 if the command is unknown
+MULLE__PATH_GLOBAL
+unsigned int   _CGPathCommandFloats( int cmd);
+
 MULLE__PATH_GLOBAL
 struct CGPath   *CGPathCopy( struct CGPath *path,
                              struct mulle_allocator *allocator);

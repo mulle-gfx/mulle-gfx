@@ -131,4 +131,14 @@ static inline void   CAQuadraticBezierInit( CAQuadraticBezier *b,
 MULLE__GEOMETRY_GLOBAL
 CGPoint   CAQuadraticBezierGetPoint( CAQuadraticBezier *b, CGFloat t);
 
+//
+// De Casteljau split of the quadratic at parameter t, producing the
+// sub-curves [0,t] and [t,1] stored in left and right respectively.
+// Either left or right may be NULL if you only need one half.
+//
+MULLE__GEOMETRY_GLOBAL
+void   CAQuadraticBezierSplit( CAQuadraticBezier *b, CGFloat t,
+                               CAQuadraticBezier *left,
+                               CAQuadraticBezier *right);
+
 #endif

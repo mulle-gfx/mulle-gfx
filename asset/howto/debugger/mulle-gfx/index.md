@@ -1,6 +1,8 @@
 <!-- keywords: include, geometry, path, bitmap, layout, quadtree -->
 # mulle-gfx
 
+Cross-family bug? Check geometry/path, bitmap/color, layout/quadtree.
+
 Use this topic when a bug crosses the exported `#include <mulle-gfx/mulle-gfx.h>` surface and you need the local failure signals for geometry/path, bitmap/frame/color, or layout/quadtree code.
 
 ## Understand first

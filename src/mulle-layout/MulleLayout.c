@@ -216,20 +216,20 @@ CGRect   _MulleLayoutGetRemainingRowContentRect( struct MulleLayout *p)
 {
    CGRect   rect;
 
+   //
+   // Base this on p->rect, which is the current row. Using originalRect here
+   // would describe the top of the layout after a row wrap and overlap rows
+   // that have already been placed.
+   //
    if( p->rect.size.width != 0.0)
-   {
-      rect.origin.x    = CGRectGetMaxX( p->rect) + p->margins.left;
-      rect.origin.y    = p->originalRect.origin.y + p->originalMargins.top;
-      rect.size.width  = (CGRectGetMaxX( p->originalRect) - p->originalMargins.right)
-                         - rect.origin.x;
-      rect.size.height = (CGRectGetMaxY( p->originalRect) - p->originalMargins.bottom)
-                         - (CGRectGetMinY( p->originalRect) + p->originalMargins.top);
-   }
+      rect.origin.x = CGRectGetMaxX( p->rect) + p->margins.left;
    else
-   {
-      rect.origin = MulleEdgeInsetsInsetPoint( p->originalMargins, p->originalRect.origin);
-      rect.size   = MulleEdgeInsetsInsetSize( p->originalMargins, p->originalRect.size);
-   }
+      rect.origin.x = CGRectGetMinX( p->rect) + p->margins.left;
+   rect.origin.y    = CGRectGetMinY( p->rect) + p->margins.top;
+   rect.size.width  = (CGRectGetMaxX( p->originalRect) - p->originalMargins.right)
+                      - rect.origin.x;
+   rect.size.height = (CGRectGetMaxY( p->originalRect) - p->originalMargins.bottom)
+                      - rect.origin.y;
 
    // this can happen when we have leftover margins and the rect is exhausted
    // (also if edgeInsets are degenerate)

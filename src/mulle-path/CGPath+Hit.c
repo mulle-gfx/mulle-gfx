@@ -7,7 +7,7 @@
 #include "CGPoint+WindingNumber.h"
 
 
-CGPoint   CGPathNearestStrokePoint( CGPathRef path, CGPoint point, CGFloat radiusFuzz)
+CGPoint   CGPathNearestStrokePoint( CGPathRef path, CGPoint point, CGFloat strokeWidth)
 {
    CGPoint      candidate_point;
    CGPoint      closest_point;
@@ -176,7 +176,9 @@ CGPoint   CGPathNearestStrokePoint( CGPathRef path, CGPoint point, CGFloat radiu
       }
    }
 
-   if( min_distance <= radiusFuzz)
+   // strokeWidth is the full width of the stroke, so the tolerance is
+   // half of it on either side of the center line
+   if( min_distance <= strokeWidth * 0.5f)
       return( closest_point);
    else
       return( CGPointNull);
@@ -195,6 +197,7 @@ static int   CGPathGetVirtualClosure( CGPath *path, CGPoint *startPoint, CGPoint
    float          *commands;
    unsigned int   count;
    CGPoint        currentPoint;
+   CGPoint        subpathStart;
    unsigned int   i;
    int            lastCmd;
 
@@ -207,9 +210,8 @@ static int   CGPathGetVirtualClosure( CGPath *path, CGPoint *startPoint, CGPoint
 
    commands = _mulle_floatarray_get_floats( &path->_floats);
 
-   // Find first point (after first move command)
-   *startPoint  = CGPointMake( commands[ 1], commands[ 2]);
-   currentPoint = *startPoint;
+   currentPoint = CGPointZero;
+   subpathStart = CGPointZero;
 
    // Walk through all commands to find last point and last command
    i       = 0;
@@ -224,6 +226,7 @@ static int   CGPathGetVirtualClosure( CGPath *path, CGPoint *startPoint, CGPoint
       {
       case CGPathMoveCommand:
          currentPoint = CGPointMake( commands[ i + 1], commands[ i + 2]);
+         subpathStart = currentPoint;
          i           += 3;
          break;
 
@@ -265,10 +268,13 @@ static int   CGPathGetVirtualClosure( CGPath *path, CGPoint *startPoint, CGPoint
    if( lastCmd == CGPathCloseSubpathCommand || lastCmd == CGPathFillStyleCommand)
       return( 0);
 
-   *endPoint = currentPoint;
+   // the closure connects the end of the path to the start of the *last*
+   // subpath, not to the start of the path
+   *startPoint = subpathStart;
+   *endPoint   = currentPoint;
 
    // Only need closure if start and end are different
-   return( ! CGPointEqualToPoint( *startPoint, *endPoint));
+   return( ! CGPointEqualToPoint( subpathStart, currentPoint));
 }
 
 
