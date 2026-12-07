@@ -19,7 +19,7 @@
 <g id="node2" class="node">
 <title>mulle&#45;bitmap</title>
 <g id="a_node2"><a xlink:href="https://github.com/mulle-gfx/mulle-bitmap" xlink:title="mulle&#45;bitmap">
-<polygon fill="lightgrey" stroke="black" points="110.5,-36 0,-36 0,0 110.5,0 110.5,-36"/>
+<polygon fill="yellow" stroke="black" points="110.5,-36 0,-36 0,0 110.5,0 110.5,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="55.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;bitmap</text>
 </a>
 </g>
@@ -34,7 +34,7 @@
 <g id="node3" class="node">
 <title>mulle&#45;color</title>
 <g id="a_node3"><a xlink:href="https://github.com/mulle-gfx/mulle-color@*" xlink:title="mulle&#45;color">
-<polygon fill="lightgrey" stroke="black" points="224,-36 128.5,-36 128.5,0 224,0 224,-36"/>
+<polygon fill="yellow" stroke="black" points="224,-36 128.5,-36 128.5,0 224,0 224,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="176.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;color</text>
 </a>
 </g>
@@ -64,7 +64,7 @@
 <g id="node5" class="node">
 <title>mulle&#45;fparray</title>
 <g id="a_node5"><a xlink:href="https://github.com/mulle-gfx/mulle-fparray" xlink:title="mulle&#45;fparray">
-<polygon fill="lightgrey" stroke="black" points="463.62,-36 350.88,-36 350.88,0 463.62,0 463.62,-36"/>
+<polygon fill="yellow" stroke="black" points="463.62,-36 350.88,-36 350.88,0 463.62,0 463.62,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="407.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;fparray</text>
 </a>
 </g>
@@ -79,7 +79,7 @@
 <g id="node6" class="node">
 <title>mulle&#45;frame</title>
 <g id="a_node6"><a xlink:href="https://github.com/mulle-gfx/mulle-frame" xlink:title="mulle&#45;frame">
-<polygon fill="lightgrey" stroke="black" points="584.38,-36 482.12,-36 482.12,0 584.38,0 584.38,-36"/>
+<polygon fill="yellow" stroke="black" points="584.38,-36 482.12,-36 482.12,0 584.38,0 584.38,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="533.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;frame</text>
 </a>
 </g>
@@ -94,7 +94,7 @@
 <g id="node7" class="node">
 <title>mulle&#45;geometry</title>
 <g id="a_node7"><a xlink:href="https://github.com/mulle-gfx/mulle-geometry" xlink:title="mulle&#45;geometry">
-<polygon fill="lightgrey" stroke="black" points="730.5,-36 602,-36 602,0 730.5,0 730.5,-36"/>
+<polygon fill="yellow" stroke="black" points="730.5,-36 602,-36 602,0 730.5,0 730.5,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="666.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;geometry</text>
 </a>
 </g>
@@ -109,7 +109,7 @@
 <g id="node8" class="node">
 <title>mulle&#45;hexcolor</title>
 <g id="a_node8"><a xlink:href="https://github.com/mulle-gfx/mulle-hexcolor" xlink:title="mulle&#45;hexcolor">
-<polygon fill="lightgrey" stroke="black" points="869.75,-36 748.75,-36 748.75,0 869.75,0 869.75,-36"/>
+<polygon fill="yellow" stroke="black" points="869.75,-36 748.75,-36 748.75,0 869.75,0 869.75,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="809.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;hexcolor</text>
 </a>
 </g>
@@ -124,7 +124,7 @@
 <g id="node9" class="node">
 <title>mulle&#45;layout</title>
 <g id="a_node9"><a xlink:href="https://github.com/mulle-gfx/mulle-layout" xlink:title="mulle&#45;layout">
-<polygon fill="lightgrey" stroke="black" points="992.5,-36 888,-36 888,0 992.5,0 992.5,-36"/>
+<polygon fill="yellow" stroke="black" points="992.5,-36 888,-36 888,0 992.5,0 992.5,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="940.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;layout</text>
 </a>
 </g>
@@ -139,7 +139,7 @@
 <g id="node10" class="node">
 <title>mulle&#45;path</title>
 <g id="a_node10"><a xlink:href="https://github.com/mulle-gfx/mulle-path@*" xlink:title="mulle&#45;path">
-<polygon fill="lightgrey" stroke="black" points="1103.5,-36 1011,-36 1011,0 1103.5,0 1103.5,-36"/>
+<polygon fill="yellow" stroke="black" points="1103.5,-36 1011,-36 1011,0 1103.5,0 1103.5,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="1057.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;path</text>
 </a>
 </g>
@@ -154,7 +154,7 @@
 <g id="node11" class="node">
 <title>mulle&#45;quadtree</title>
 <g id="a_node11"><a xlink:href="https://github.com/mulle-gfx/mulle-quadtree" xlink:title="mulle&#45;quadtree">
-<polygon fill="lightgrey" stroke="black" points="1246.62,-36 1121.88,-36 1121.88,0 1246.62,0 1246.62,-36"/>
+<polygon fill="yellow" stroke="black" points="1246.62,-36 1121.88,-36 1121.88,0 1246.62,0 1246.62,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="1184.25" y="-13.32" font-family="Times,serif" font-size="14.00">mulle&#45;quadtree</text>
 </a>
 </g>

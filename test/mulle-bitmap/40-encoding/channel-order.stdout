@@ -1,0 +1,14 @@
+source RGBA                80 40 20 80
+BGRABytes                  20 40 80 80
+ARGBBytes                  80 80 40 20
+ABGRBytes                  80 20 40 80
+RGBAPremultipliedBytes     40 20 10 80
+BGRAPremultipliedBytes     10 20 40 80
+ARGBPremultipliedBytes     80 40 20 10
+ABGRPremultipliedBytes     80 10 20 40
+roundtrip premultiplied    80 40 20 80
+roundtrip BGRA             80 40 20 80
+BGRA order=1 premul=0
+BGRA premul order=1 premul=1
+flipped BGRA order=1 flipped=1 premul=0
+read premul ok=1 rgba=0.50 0.25 0.12 0.50

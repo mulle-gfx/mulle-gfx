@@ -1,0 +1,12 @@
+overlap                 : (5,5 5x5)
+contained               : (2,2 3x3)
+identical               : (1,1 5x5)
+disjoint-h              : null
+disjoint-v              : null
+edge-touch-h            : (5,0 0x5)
+edge-touch-v            : (0,5 5x0)
+1px-overlap             : (4,4 1x1)
+commutative-ab          : (5,5 5x5)
+commutative-ba          : (5,5 5x5)
+negative-origin         : (0,0 5x5)
+null-a                  : null

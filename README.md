@@ -84,7 +84,7 @@ Then edit `mulle-gfx.h` and add the envelope header to the others.
 
 ## Add
 
-Use [mulle-sde](//github.com/mulle-sde) to add mulle-gfx to your project:
+Use [mulle-sde](https://mulle-sde.github.io/) to add mulle-gfx to your project:
 
 ``` sh
 mulle-sde add github:mulle-gfx/mulle-gfx
@@ -148,7 +148,7 @@ instead, force-link it explicitly:
 
 ### Install with mulle-sde
 
-Use [mulle-sde](//github.com/mulle-sde) to build and install mulle-gfx and all dependencies:
+Use [mulle-sde](https://mulle-sde.github.io/) to build and install mulle-gfx and all dependencies:
 
 ``` sh
 mulle-sde install --prefix /usr/local \

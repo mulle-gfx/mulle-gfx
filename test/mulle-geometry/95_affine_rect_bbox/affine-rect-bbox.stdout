@@ -1,0 +1,6 @@
+identity: origin=(0.00,0.00) size=(10.00,20.00)
+rotate 90: origin=(-20.00,0.00) size=(20.00,10.00)
+rotate 45: origin=(-14.14,0.00) size=(21.21,21.21)
+negative shear: origin=(-10.00,0.00) size=(20.00,20.00)
+positive shear: origin=(3.00,4.00) size=(20.00,20.00)
+scale+translate: origin=(5.00,7.00) size=(20.00,60.00)

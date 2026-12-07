@@ -1,0 +1,132 @@
+RGBABytes              0x0404
+   components    : 4 (ok)
+   componentSize : 1 (ok)
+   pixelSize     : 4 (ok)
+   isFP          : 0 (ok)
+   isFlipped     : 0 (ok)
+   flip          : 0x8404 isFlipped=1 (ok)
+   flip flip     : 0x0404 (ok)
+   unflip        : 0x0404 isFlipped=0 (ok)
+   name          : CGBitmapEncodingRGBABytes
+
+FlipYRGBABytes         0x8404
+   components    : 4 (ok)
+   componentSize : 1 (ok)
+   pixelSize     : 4 (ok)
+   isFP          : 0 (ok)
+   isFlipped     : 1 (ok)
+   flip          : 0x0404 isFlipped=0 (ok)
+   flip flip     : 0x8404 (ok)
+   unflip        : 0x0404 isFlipped=0 (ok)
+   name          : CGBitmapEncodingFlipYRGBABytes
+
+RGBAFloats             0x0c10
+   components    : 4 (ok)
+   componentSize : 4 (ok)
+   pixelSize     : 16 (ok)
+   isFP          : 1 (ok)
+   isFlipped     : 0 (ok)
+   flip          : 0x8c10 isFlipped=1 (ok)
+   flip flip     : 0x0c10 (ok)
+   unflip        : 0x0c10 isFlipped=0 (ok)
+   name          : CGBitmapEncodingRGBAFloats
+
+FlipYRGBAFloats        0x8c10
+   components    : 4 (ok)
+   componentSize : 4 (ok)
+   pixelSize     : 16 (ok)
+   isFP          : 1 (ok)
+   isFlipped     : 1 (ok)
+   flip          : 0x0c10 isFlipped=0 (ok)
+   flip flip     : 0x8c10 (ok)
+   unflip        : 0x0c10 isFlipped=0 (ok)
+   name          : CGBitmapEncodingFlipYRGBAFloats
+
+MonochromeBytes        0x0101
+   components    : 1 (ok)
+   componentSize : 1 (ok)
+   pixelSize     : 1 (ok)
+   isFP          : 0 (ok)
+   isFlipped     : 0 (ok)
+   flip          : 0x8101 isFlipped=1 (ok)
+   flip flip     : 0x0101 (ok)
+   unflip        : 0x0101 isFlipped=0 (ok)
+   name          : CGBitmapEncodingMonochromeBytes
+
+FlipYMonochromeBytes   0x8101
+   components    : 1 (ok)
+   componentSize : 1 (ok)
+   pixelSize     : 1 (ok)
+   isFP          : 0 (ok)
+   isFlipped     : 1 (ok)
+   flip          : 0x0101 isFlipped=0 (ok)
+   flip flip     : 0x8101 (ok)
+   unflip        : 0x0101 isFlipped=0 (ok)
+   name          : CGBitmapEncodingFlipYMonochromeBytes
+
+MonochromeFloats       0x0904
+   components    : 1 (ok)
+   componentSize : 4 (ok)
+   pixelSize     : 4 (ok)
+   isFP          : 1 (ok)
+   isFlipped     : 0 (ok)
+   flip          : 0x8904 isFlipped=1 (ok)
+   flip flip     : 0x0904 (ok)
+   unflip        : 0x0904 isFlipped=0 (ok)
+   name          : CGBitmapEncodingMonochromeFloats
+
+FlipYMonochromeFloats  0x8904
+   components    : 1 (ok)
+   componentSize : 4 (ok)
+   pixelSize     : 4 (ok)
+   isFP          : 1 (ok)
+   isFlipped     : 1 (ok)
+   flip          : 0x0904 isFlipped=0 (ok)
+   flip flip     : 0x8904 (ok)
+   unflip        : 0x0904 isFlipped=0 (ok)
+   name          : CGBitmapEncodingFlipYMonochromeFloats
+
+RGBBytes               0x0303
+   components    : 3 (ok)
+   componentSize : 1 (ok)
+   pixelSize     : 3 (ok)
+   isFP          : 0 (ok)
+   isFlipped     : 0 (ok)
+   flip          : 0x8303 isFlipped=1 (ok)
+   flip flip     : 0x0303 (ok)
+   unflip        : 0x0303 isFlipped=0 (ok)
+   name          : CGBitmapEncodingRGBBytes
+
+FlipYRGBBytes          0x8303
+   components    : 3 (ok)
+   componentSize : 1 (ok)
+   pixelSize     : 3 (ok)
+   isFP          : 0 (ok)
+   isFlipped     : 1 (ok)
+   flip          : 0x0303 isFlipped=0 (ok)
+   flip flip     : 0x8303 (ok)
+   unflip        : 0x0303 isFlipped=0 (ok)
+   name          : CGBitmapEncodingFlipYRGBBytes
+
+RGBFloats              0x0b0c
+   components    : 3 (ok)
+   componentSize : 4 (ok)
+   pixelSize     : 12 (ok)
+   isFP          : 1 (ok)
+   isFlipped     : 0 (ok)
+   flip          : 0x8b0c isFlipped=1 (ok)
+   flip flip     : 0x0b0c (ok)
+   unflip        : 0x0b0c isFlipped=0 (ok)
+   name          : CGBitmapEncodingRGBFloats
+
+FlipYRGBFloats         0x8b0c
+   components    : 3 (ok)
+   componentSize : 4 (ok)
+   pixelSize     : 12 (ok)
+   isFP          : 1 (ok)
+   isFlipped     : 1 (ok)
+   flip          : 0x0b0c isFlipped=0 (ok)
+   flip flip     : 0x8b0c (ok)
+   unflip        : 0x0b0c isFlipped=0 (ok)
+   name          : CGBitmapEncodingFlipYRGBFloats
+

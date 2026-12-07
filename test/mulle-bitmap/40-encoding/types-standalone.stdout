@@ -1,0 +1,7 @@
+rect        : (2,3 10x20)
+pixelSize   : 4
+components  : 4
+isFlipped   : 0
+flipped     : 1
+info stride : 16
+line 2 off  : 32

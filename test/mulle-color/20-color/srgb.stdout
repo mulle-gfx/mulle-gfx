@@ -1,0 +1,18 @@
+sRGB roundtrip 0.0000 -> 0.0000 -> 0.0000
+sRGB roundtrip 0.0100 -> 0.0008 -> 0.0100
+sRGB roundtrip 0.0404 -> 0.0031 -> 0.0404
+sRGB roundtrip 0.1000 -> 0.0100 -> 0.1000
+sRGB roundtrip 0.5000 -> 0.2140 -> 0.5000
+sRGB roundtrip 0.7500 -> 0.5225 -> 0.7500
+sRGB roundtrip 1.0000 -> 1.0000 -> 1.0000
+luminance(black)=0.0000
+luminance(white)=1.0000
+luminance(0.5 gray)=0.2140
+contrast black/white=21.0
+text for gray 0.3: white
+text for gray 0.7: black
+OKLab(red) L=0.6280 a=0.2249 b=0.1258
+OKLab(0.5 gray) L=0.5982 a=0.0000 b=0.0000
+OKLab roundtrip (0.800,0.200,0.400) -> (0.800,0.200,0.400)
+contrast 0.55 vs 0.50: adjusted=1
+contrast 0.90 vs 0.10: unchanged=1

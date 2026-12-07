@@ -1,0 +1,6 @@
+mono   rgba       neutral (r==g==b)
+  00   000000ff   ok
+  40   404040ff   ok
+  80   808080ff   ok
+  c0   c0c0c0ff   ok
+  ff   ffffffff   ok

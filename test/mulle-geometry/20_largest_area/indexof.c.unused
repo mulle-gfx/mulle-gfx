@@ -1,0 +1,59 @@
+#include <mulle-geometry/mulle-geometry.h>
+
+#include <stdio.h>
+
+
+static void   CGRectPrint( CGRect r1)
+{
+   printf( "{ %.3f, %.3f, %.3f, %.3f }", r1.origin.x, r1.origin.y,
+                                         r1.size.width, r1.size.height);
+}
+
+
+
+
+
+static void   test( CGRect r1, uintptr_t n, CGRect *rects)
+
+{
+   uintptr_t   found;
+   uintptr_t   i;
+
+   printf( "CGRectIndexOfRectWithLargestIntersection( ");
+   CGRectPrint( r1);
+   printf( ", %td, [", n);
+   for( i = 0; i < n; i++)
+   {
+      if( i)
+         printf( ", ");
+      CGRectPrint( rects[ i]);
+   }
+   printf( "]) -> ");
+
+   found = CGRectIndexOfRectWithLargestIntersection( r1, n, rects);
+   if( found == (uintptr_t) INTPTR_MAX)
+      printf( "NSNotFound");
+   else
+      printf( "%td", found);
+   printf( "\n");
+}
+
+
+
+int   main()
+{
+   CGRect   rects[ 3];
+   int      x, y, w, h;
+
+   rects[ 0] = CGRectMake( 0, 0, 10, 10);
+   rects[ 1] = CGRectMake( 5, 5, 10, 10);
+   rects[ 2] = CGRectMake( 10, 10, 10, 10);
+
+   for( h = 0; h <= 15; h += 5)
+      for( w = 0; w <= 15; w += 5)
+         for( y = -15; y <= 15; y += 5)
+            for( x = -15; x <= 15; x += 5)
+               test( CGRectMake( x, y, w, h), 3, rects);
+
+   return( 0);
+}

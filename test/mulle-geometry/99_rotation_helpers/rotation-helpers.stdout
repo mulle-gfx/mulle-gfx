@@ -1,0 +1,43 @@
+-- CGAffineTransformMakeRotationInline
+rot 0                    a +1 b +0 c -0 d +1 tx +0 ty +0  exact
+rot 0.25                 a +0 b +1 c -1 d +0 tx +0 ty +0  exact
+rot 0.5                  a -1 b +0 c -0 d -1 tx +0 ty +0  exact
+rot 0.75                 a +0 b -1 c +1 d +0 tx +0 ty +0  exact
+rot 1                    a +1 b +0 c -0 d +1 tx +0 ty +0  exact
+rot 1.5                  a -1 b +0 c -0 d -1 tx +0 ty +0  exact
+rot -0.25                a +0 b -1 c +1 d +0 tx +0 ty +0  exact
+rot -1                   a +1 b +0 c -0 d +1 tx +0 ty +0  exact
+rot 0.125                a +0.707106769 b +0.707106769  ok (computed)
+
+-- CGAffineTransformRotateInline on (2 3 5 7 11 13)
+rot 0                    a +2 b +3 c +5 d +7 tx +11 ty +13  exact
+rot 1                    a +2 b +3 c +5 d +7 tx +11 ty +13  exact
+rot -1                   a +2 b +3 c +5 d +7 tx +11 ty +13  exact
+rot 0.5                  a -2 b -3 c -5 d -7 tx +11 ty +13  exact
+rot 0.25                 a +5 b +7 c -2 d -3 tx +11 ty +13  exact
+rot 0.75                 a -5 b -7 c +2 d +3 tx +11 ty +13  exact
+
+-- CGAffineTransformRotateRadiansInline
+radians 0                a +1 b +0 c +0 d +1 tx +0 ty +0  exact
+radians PI/2             a +0 b +1 c -1 d +0 tx +0 ty +0  exact
+radians PI               a -1 b +0 c -0 d -1 tx +0 ty +0  exact
+radians 3PI/2            a +0 b -1 c +1 d +0 tx +0 ty +0  exact
+radians 2PI              a +1 b +0 c +0 d +1 tx +0 ty +0  exact
+radians -PI/2            a +0 b -1 c +1 d +0 tx +0 ty +0  exact
+radians PI/2-5e-7        a +0 b +1 c -1 d +0 tx +0 ty +0  exact
+radians PI/2+4e-6        a -4.09682707e-06 b +1  ok (computed)
+
+-- CAPolarPointMakeWithRotation( 10, rotation)
+rot 0                    radians -1.57079637 point -4.37113897e-07 -10  ok
+rot 0.25                 radians +0 point +10 +0  ok
+rot 0.5                  radians +1.57079637 point -4.37113897e-07 +10  ok
+rot 0.75                 radians +3.1415925 point -10 +1.509958e-06  ok
+rot 1                    radians +4.71238899 point +1.1924881e-07 -10  ok
+rot -0.25                radians -3.14159274 point -10 +8.74227794e-07  ok
+
+-- CAPolarPointAddRadians / SubtractRotation
+plus/minus 0.25          point +7.07106781 -7.07106781  ok
+add full turn            point +1.1924881e-07 -10  ok
+add full turn            radians +4.71238899 (+6.28318548)  expected 2PI
+
+0 failures

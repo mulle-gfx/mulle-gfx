@@ -1,0 +1,10 @@
+overlap                 : (0,0 15x15)
+contained               : (0,0 10x10)
+identical               : (1,1 5x5)
+disjoint                : (0,0 15x15)
+adjacent                : (0,0 10x5)
+commutative-ab          : (0,0 15x15)
+commutative-ba          : (0,0 15x15)
+negative-origin         : (-5,-5 15x15)
+null-a                  : null
+null-b                  : null

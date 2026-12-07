@@ -1,0 +1,16 @@
+CAAngleNNE : rad: 5.105 (0.750) direction: CADirectionTop|CADirectionRight
+CAAngleNE  : rad: 5.498 (1.500) direction: CADirectionTop|CADirectionRight
+CAAngleENE : rad: 5.890 (2.250) direction: CADirectionTop|CADirectionRight
+CAAngleE   : rad: 0.000 (3.000) direction: CADirectionRight
+CAAngleESE : rad: 0.392 (3.750) direction: CADirectionBottom|CADirectionRight
+CAAngleSE  : rad: 0.785 (4.500) direction: CADirectionBottom|CADirectionRight
+CAAngleSSE : rad: 1.178 (5.250) direction: CADirectionBottom|CADirectionRight
+CAAngleS   : rad: 1.571 (6.000) direction: CADirectionBottom
+CAAngleSSW : rad: 1.963 (6.750) direction: CADirectionBottom|CADirectionLeft
+CAAngleSW  : rad: 2.356 (7.500) direction: CADirectionBottom|CADirectionLeft
+CAAngleWSW : rad: 2.749 (8.250) direction: CADirectionBottom|CADirectionLeft
+CAAngleW   : rad: 3.142 (9.000) direction: CADirectionLeft
+CAAngleWNW : rad: 3.534 (9.750) direction: CADirectionTop|CADirectionLeft
+CAAngleNW  : rad: 3.927 (10.500) direction: CADirectionTop|CADirectionLeft
+CAAngleNNW : rad: 4.320 (11.250) direction: CADirectionTop|CADirectionLeft
+CAAngleN   : rad: 4.712 (12.000) direction: CADirectionTop

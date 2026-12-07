@@ -1,0 +1,7 @@
+0,0: 777777ff
+1,0: 888888ff
+0,1: 888888ff
+1,1: 777777ff
+
+saturated pixels : 0 of 4
+resampler        : filtering (stb_image_resize2)

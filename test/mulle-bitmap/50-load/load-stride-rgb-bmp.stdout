@@ -1,0 +1,11 @@
+encoding        : CGBitmapEncodingRGBABytes
+pixelSize       : 4
+size            : 4x3
+stride          : 16
+expected stride : 16 (width * pixelSize)
+stride          : ok
+
+rows as addressed via CGBitmapGetPixelBytes:
+   row 0 (want red  ): ff0000ff ff0000ff ff0000ff ff0000ff
+   row 1 (want green): 00ff00ff 00ff00ff 00ff00ff 00ff00ff
+   row 2 (want blue ): 0000ffff 0000ffff 0000ffff 0000ffff

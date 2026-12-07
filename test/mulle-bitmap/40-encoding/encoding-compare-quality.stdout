@@ -1,0 +1,12 @@
+a                  b                  a/px b/px   cmp   expected
+RGBABytes          RGBABytes             4    4     0          0  ok
+RGBABytes          FlipYRGBABytes        4    4     0          0  ok
+FlipYRGBABytes     RGBABytes             4    4     0          0  ok
+MonochromeBytes    RGBABytes             1    4    -1         -1  ok
+RGBBytes           RGBABytes             3    4    -1         -1  ok
+RGBABytes          RGBBytes              4    3     1          1  ok
+RGBABytes          RGBAFloats            4   16    -1         -1  ok
+RGBAFloats         RGBABytes            16    4     1          1  ok
+MonochromeFloats   RGBABytes             4    4     0          0  ok
+RGBABytes          MonochromeFloats      4    4     0          0  ok
+MonochromeFloats   RGBBytes              4    3     1          1  ok
