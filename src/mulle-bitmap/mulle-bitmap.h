@@ -41,7 +41,7 @@
 
 #include "include.h"
 
-#define MULLE__BITMAP_VERSION   ((0UL << 20) | (1 << 8) | 1)
+#define MULLE__BITMAP_VERSION   ((0UL << 20) | (2 << 8) | 0)
 
 #include "CGBitmap.h"
 #include "CGBitmap+STBImage.h"

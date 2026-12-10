@@ -455,6 +455,7 @@ This header extends `CGBase.h` with additional geometric operations:
   - `CAQuadraticBezierInit(bez*, p0, p1, p2)` - Initialize existing
 - **Operations:**
   - `CAQuadraticBezierGetPoint(bez*, t)` - Get point on curve at t
+  - `CAQuadraticBezierSplit(b, t, left, right)` - De Casteljau split at t into sub-curves [0,t] and [t,1]; either left or right may be NULL
 
 ### 3.8. `CACubic.h` - Cubic Interpolation
 

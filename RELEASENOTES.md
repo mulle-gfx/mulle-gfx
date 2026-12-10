@@ -1,6 +1,16 @@
 ## 0.1.0
 
 
+* document `stb_image` ``stbi_info2`` family for querying image type, dimensions and flags without decoding
+* document ``_CGPathCommandFloats`` helper for walking raw path command arrays
+* document `CAQuadraticBezierSplit` for De Casteljau splitting of quadratic Béziers
+* note that `CGAffineTransformMakeWithContentMode` now handles non-uniform scaling correctly
+* note that `CGRectDivide` treats edge `0` as `CGRectMinXEdge` and asserts on an unrecognized edge, setting both outputs to `CGRectNull`
+* clarify that `MulleLayoutGetRemainingRowContentRect` measures from the current row, so it no longer overlaps already placed rows
+
+
+
+
 * Add `CAQuadraticBezierSplit` for De Casteljau splitting of a quadratic Bezier into `[0,t]` and `[t,1]` sub-curves
 * Document expanded `CGBitmapEncoding` channel-order and premultiplied-alpha variants, `CGBitmapEncodingNativeARGB32`, the `enum CGBitmapEncodingChannelOrder` type, and the corresponding order/alpha query and conversion functions
 * Document `CGBitmapGetRGBABytes` for batch-reading a pixel rectangle as straight RGBA bytes

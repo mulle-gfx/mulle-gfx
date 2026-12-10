@@ -239,6 +239,31 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
   - `void CGBitmapInitWithFileBytes(struct CGBitmap *bitmap, void *bytes, size_t length)` — loads image from memory buffer
 - **Notes:** Always requests 4-channel RGBA output. On failure, zeros the bitmap struct. Memory is allocated via `mulle_stb_allocator`; use `_CGBitmapDone()` to free.
 
+#### Image Info Query Functions
+- **Purpose:** Query image dimensions, component count and other details without fully decoding, using stb_image's `stbi_info2` API.
+- **Type:**
+  ```c
+  typedef struct
+  {
+     int type; // STBI_type_*; if this is STBI_type_unsupported (0), the other fields are meaningless
+
+     int x;
+     int y;
+     int comp;
+
+     int is_16_bit;
+     int is_hdr;
+     int is_iphone_png;
+  } stbi_info_res;
+  ```
+- **Type enum (`STBI_type_*`):** `STBI_type_unsupported` (0), `STBI_type_jpeg`, `STBI_type_png`, `STBI_type_gif`, `STBI_type_bmp`, `STBI_type_psd`, `STBI_type_pnm`, `STBI_type_hdr`, `STBI_type_tga`.
+- **Functions:**
+  - `stbi_info_res stbi_info2_from_memory(stbi_uc const *buffer, int len)` — queries info from a memory buffer
+  - `stbi_info_res stbi_info2_from_callbacks(stbi_io_callbacks const *clbk, void *user)` — queries info from I/O callbacks
+  - `stbi_info_res stbi_info2(char const *filename)` — queries info from a file path (omitted when `STBI_NO_STDIO`)
+  - `stbi_info_res stbi_info2_from_file(FILE *f)` — queries info from a `FILE *` (omitted when `STBI_NO_STDIO`)
+- **Notes:** Replaces the older out-parameter `stbi_info*` functions (which remain available). Check `type != STBI_type_unsupported` before using the other fields.
+
 #### Image Writing Functions
 - **Purpose:** Write RGBA bitmap data to PNG or JPEG files using stb_image_write.
 - **Functions:**
@@ -255,13 +280,16 @@ mulle-bitmap is a library for describing and handling bitmaps using integer valu
 
 ### 3.5. `mulle-bitmap.h` — Umbrella Header
 - Includes `CGBitmap.h`, `CGBitmap+STBImage.h`, `CGBitmap+BMP.h`, plus `stb_image.h`, `stb_image_resize2.h`, `stb_image_write.h`.
-- Defines `MULLE__BITMAP_VERSION` as `((0UL << 20) | (1 << 8) | 1)` (0.1.1).
+- Defines `MULLE__BITMAP_VERSION` as `((0UL << 20) | (2 << 8) | 0)` (0.2.0).
 
 ### 3.6. Configuration Options
 - `MULLE_BITMAP_NO_STB_IMAGE_IMPLEMENTATION` — skip embedding stb_image implementation
 - `MULLE_BITMAP_NO_STB_IMAGE_WRITE_IMPLEMENTATION` — skip embedding stb_image_write implementation
 - `MULLE_BITMAP_NO_STB_IMAGE_RESIZE_IMPLEMENTATION` — skip embedding stb_image_resize2 implementation
 - `MULLE_BITMAP_NO_STB_IMAGE_RESIZE` — disable STB-based conversion, fall back to naive nearest-neighbor resampling
+- `STB_IMAGE_STATIC` — declare all stb_image functions with static linkage (avoids leaking them into the global namespace)
+- `STBI_NO_LINEAR` — remove the `stbi_loadf` family of float-returning functions
+- `STBI_MINGW_ENABLE_SSE2` — allow SSE2 on 32-bit MinGW (disabled by default due to compiler ABI caveats)
 
 ## 4. Performance Characteristics
 

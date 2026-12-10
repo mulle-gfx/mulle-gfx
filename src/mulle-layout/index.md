@@ -149,7 +149,7 @@ This library is a component of the **mulle-gfx** framework and depends on **mull
 - `CGPointMirrorInRectH(origin, container)`: Mirror point horizontally within container
 - `CGRectMirrorInRectV(rect, container)`: Mirror rect vertically within container
 - `CGPointMirrorInRectV(origin, container)`: Mirror point vertically within container
-- `CGAffineTransformMakeWithContentMode(contentMode, sourceRect, sourceRotation, destinationRect, destinationRotation)`: Create an affine transform that maps a source rect/rotation to a destination rect/rotation using the given content mode
+- `CGAffineTransformMakeWithContentMode(contentMode, sourceRect, sourceRotation, destinationRect, destinationRotation)`: Create an affine transform that maps a source rect/rotation to a destination rect/rotation using the given content mode. Correct for non-uniform scaling: the source origin is scaled before it is rotated, so the translation is derived from the matrix components
 
 #### Validation
 - `CGContentModeIsValid(mode)`: Check if contentMode is valid
@@ -222,6 +222,7 @@ This library is a component of the **mulle-gfx** framework and depends on **mull
 #### CGRectDivide
 - `CGRectDivide(rect, slice, remainder, amount, edge)`: Split rect into two parts from specified edge
   - `edge`: `CGRectMinXEdge`, `CGRectMinYEdge`, `CGRectMaxXEdge`, `CGRectMaxYEdge`
+  - Edge value `0` is treated as `CGRectMinXEdge` (Apple CoreGraphics compatibility); an unrecognized edge asserts and sets both `slice` and `remainder` to `CGRectNull`
 
 #### 2D Array Access
 - `CGRect2DArrayGetRowColumn(rects, row, column, columnSize)`: Access element in 2D rect array
@@ -258,7 +259,7 @@ This library is a component of the **mulle-gfx** framework and depends on **mull
 - `MulleLayoutGetRowContentRect(p)`: Get bounding rect of items placed in current row
 - `MulleLayoutGetRowContentSize(p)`: Get size of current row content
 - `MulleLayoutGetRowContentOrigin(p)`: Get origin of current row content
-- `MulleLayoutGetRemainingRowContentRect(p)`: Get available space remaining in current row
+- `MulleLayoutGetRemainingRowContentRect(p)`: Get available space remaining in current row, measured from the current row's rect so it does not overlap rows already placed
 - `MulleLayoutGetRemainingRowContentSize(p)`: Get size of remaining space
 - `MulleLayoutGetRemainingRowContentOrigin(p)`: Get origin of remaining space
 - `MulleLayoutGetUsedRect(p)`: Get bounding box of all placed items across all rows. Width spans the full content width (frame minus left/right insets); height covers from content top to the bottom of the current row's items. Returns `CGRectZero` if nothing has been placed. Use for scroll-view content size or sizeToFit calculations.

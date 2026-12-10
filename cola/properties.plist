@@ -10,12 +10,10 @@
       repo="mulle-gfx";
       homepage="https://github.com/mulle-gfx/mulle-gfx";
       license="UNLICENSED";
-      version="0.1.0";
    };
    dependencies =
    (
       {
-         description="🌋 Amalgamated library of mulle-core + mulle-concurrent + mulle-c";
          domain="github";
          name="mulle-core";
          repo="mulle-core";
@@ -33,7 +31,6 @@
    amalgamated =
    (
       {
-         description="👾 Integer-based bitmap handling";
          domain="clib";
          name="src/mulle-bitmap";
          repo="mulle-bitmap";
@@ -41,7 +38,6 @@
          user="mulle-gfx";
       },
       {
-         description="💺 mulle-frame combines mulle-geometry with mulle-bitmap";
          domain="clib";
          name="src/mulle-frame";
          repo="mulle-frame";
@@ -49,7 +45,6 @@
          user="mulle-gfx";
       },
       {
-         description="🔭 Basic geometric types";
          domain="clib";
          name="src/mulle-geometry";
          repo="mulle-geometry";
@@ -57,7 +52,6 @@
          user="mulle-gfx";
       },
       {
-         description="📏 Rectangle geometry and manual layouting";
          domain="clib";
          name="src/mulle-layout";
          repo="mulle-layout";
@@ -65,7 +59,6 @@
          user="mulle-gfx";
       },
       {
-         description="🌴 mulle-quadtree for tracking rectangles";
          domain="clib";
          name="src/mulle-quadtree";
          repo="mulle-quadtree";
@@ -73,7 +66,6 @@
          user="mulle-gfx";
       },
       {
-         description="🛸 A typed, growable array of floats";
          domain="clib";
          name="src/mulle-fparray";
          repo="mulle-fparray";
@@ -81,7 +73,6 @@
          user="mulle-gfx";
       },
       {
-         description="🌈 mulle-hexcolor converts between color models";
          domain="clib";
          name="src/mulle-hexcolor";
          repo="mulle-hexcolor";
@@ -89,7 +80,6 @@
          user="mulle-gfx";
       },
       {
-         description="🌀 mulle-path provides arbitrary vector paths";
          domain="clib";
          name="src/mulle-path";
          repo="mulle-path@*";
@@ -97,7 +87,6 @@
          user="mulle-gfx";
       },
       {
-         description="🌈 mulle-color converts between color models";
          domain="clib";
          name="src/mulle-color";
          repo="mulle-color@*";

@@ -398,6 +398,15 @@ The bitmap subsystem manages pixel buffers and image I/O.
 - `int _CGBitmapConvertSTB(struct CGBitmap dstImage, struct CGBitmap srcImage)`: Internal STB conversion
 - `struct mulle_allocator mulle_stb_allocator`: STB-level allocator reference
 
+**Image Info Query (STB):**
+- `stbi_info_res`: Struct returned by the `stbi_info2` family. Fields: `type` (an `STBI_type_*` value; `STBI_type_unsupported` (0) means the other fields are meaningless), `x`, `y`, `comp`, `is_16_bit`, `is_hdr`, `is_iphone_png`. Queries image dimensions, component count and other details without fully decoding.
+- `STBI_type_unsupported` (0), `STBI_type_jpeg`, `STBI_type_png`, `STBI_type_gif`, `STBI_type_bmp`, `STBI_type_psd`, `STBI_type_pnm`, `STBI_type_hdr`, `STBI_type_tga`: Image type enum values
+- `stbi_info_res stbi_info2_from_memory(stbi_uc const *buffer, int len)`: Query info from a memory buffer
+- `stbi_info_res stbi_info2_from_callbacks(stbi_io_callbacks const *clbk, void *user)`: Query info from I/O callbacks
+- `stbi_info_res stbi_info2(char const *filename)`: Query info from a file path (omitted when `STBI_NO_STDIO`)
+- `stbi_info_res stbi_info2_from_file(FILE *f)`: Query info from a `FILE *` (omitted when `STBI_NO_STDIO`)
+- The older out-parameter `stbi_info*` functions remain available
+
 **BMP I/O:**
 - `int CGBitmapWriteToBMPFile(struct CGBitmap bitmap, char *filename)`: Write BMP file
 - `int CGBitmapDump(struct CGBitmap bitmap)`: Debug dump to sequential BMP files (`./bitmap-0000.bmp`)
@@ -568,7 +577,7 @@ The layout state structure for incremental rectangle placement.
 - `CGRect _MulleLayoutGetRowContentRect(struct MulleLayout *p)`: Get current row's used area
 - `CGRect MulleLayoutGetRowContentRect(struct MulleLayout *p)`: NULL-safe row content rect
 - `CGRect _MulleLayoutGetRemainingRowContentRect(struct MulleLayout *p)`: Get remaining space
-- `CGRect MulleLayoutGetRemainingRowContentRect(struct MulleLayout *p)`: NULL-safe remaining space
+- `CGRect MulleLayoutGetRemainingRowContentRect(struct MulleLayout *p)`: NULL-safe remaining space, measured from the current row's rect so it does not overlap rows already placed
 - `int _MulleLayoutIsEmptyRow(struct MulleLayout *p)`: Check if row has items
 - `int MulleLayoutIsEmptyRow(struct MulleLayout *p)`: NULL-safe empty check
 
