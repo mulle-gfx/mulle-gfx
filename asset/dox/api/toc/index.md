@@ -187,6 +187,7 @@ The geometry subsystem provides the foundational 2D types and operations.
 - `CACircle`: Circle with center and radius
 - `CAPolarPoint`: Polar coordinates (angle and radius)
 - `CAQuadratic`: Quadratic Bezier curve
+- `CAQuadraticBezierSplit(CAQuadraticBezier *b, CGFloat t, CAQuadraticBezier *left, CAQuadraticBezier *right)`: De Casteljau split of a quadratic Bezier at `t` into the `[0,t]` and `[t,1]` sub-curves (either output may be NULL)
 
 ### 3.2. `mulle-color` - Color Management
 
@@ -333,6 +334,10 @@ The bitmap subsystem manages pixel buffers and image I/O.
   - `CGBitmapEncodingMonochromeBytes`: 1-byte grayscale
   - Float variants: `CGBitmapEncodingRGBAFloats`, `CGBitmapEncodingRGBFloats`, `CGBitmapEncodingMonochromeFloats`
   - Flipped variants of all above
+  - Channel-order variants: `CGBitmapEncodingBGRABytes`, `CGBitmapEncodingARGBBytes`, `CGBitmapEncodingABGRBytes` and their `FlipY` forms (`CGBitmapEncodingFlipYBGRABytes`, `CGBitmapEncodingFlipYARGBBytes`, `CGBitmapEncodingFlipYABGRBytes`)
+  - Premultiplied-alpha variants: `CGBitmapEncodingRGBAPremultipliedBytes`, `CGBitmapEncodingBGRAPremultipliedBytes`, `CGBitmapEncodingARGBPremultipliedBytes`, `CGBitmapEncodingABGRPremultipliedBytes` and their `FlipY` forms
+  - `CGBitmapEncodingNativeARGB32`: Native memory layout of a Cairo ARGB32 image surface (premultiplied)
+  - `enum CGBitmapEncodingChannelOrder`: `CGBitmapEncodingChannelOrderRGBA`, `CGBitmapEncodingChannelOrderBGRA`, `CGBitmapEncodingChannelOrderARGB`, `CGBitmapEncodingChannelOrderABGR`
 - Query functions:
   - `CGBitmapEncodingGetNumberOfColorComponents(e)`: Color channels (1, 3, or 4)
   - `CGBitmapEncodingGetPixelSize(e)`: Bytes per pixel
@@ -342,6 +347,12 @@ The bitmap subsystem manages pixel buffers and image I/O.
   - `CGBitmapEncodingIsRGBABytes(e)`, `CGBitmapEncodingIsRGBAFloats(e)`: Encoding checks
   - `CGBitmapEncodingByFlipping(e)`: Return flipped variant
   - `CGBitmapEncodingByRemovingFlipping(e)`: Return unflipped variant
+  - `CGBitmapEncodingGetChannelOrder(e)`: Channel order as `enum CGBitmapEncodingChannelOrder`
+  - `CGBitmapEncodingWithChannelOrder(e, order)`: Return variant with the given channel order
+  - `CGBitmapEncodingIsPremultipliedAlpha(e)`: Check for premultiplied alpha
+  - `CGBitmapEncodingWithPremultipliedAlpha(e)`: Return premultiplied-alpha variant
+  - `CGBitmapEncodingByRemovingPremultipliedAlpha(e)`: Return straight-alpha variant
+  - `CGBitmapEncodingIsRGBAOrder(e)`: Check for RGBA channel order
 - `char *CGBitmapEncodingUTF8String(CGBitmapEncoding encoding)`: String representation
 
 **`struct CGBitmapInfo`**: Describes bitmap layout without pixel data.
@@ -399,6 +410,7 @@ The bitmap subsystem manages pixel buffers and image I/O.
 **Pixel Access:**
 - `int _CGBitmapGetPixelRGBAFloatComponents(struct CGBitmap *bitmap, struct CGPixelPoint point, float rgba[4])`: Read pixel as RGBA float[4]
 - `void CGBitmapColorAverage1x1AtPoint(struct CGBitmap bitmap, float x, float y, float rgba[4])`: Sample color at fractional coordinates (1x1 box filter)
+- `int CGBitmapGetRGBABytes(struct CGBitmap bitmap, struct CGPixelRect rect, void *bytes, NSInteger stride)`: Batch-read the pixels of `rect` as straight RGBA bytes, clipped and packed into a compact clipped-width × clipped-height block (`stride` distance between destination lines, 0 means clipped width × 4); returns 1 if pixels were written
 
 **Third-Party Code (embedded):**
 - `stb_image.h`: Image loading (public domain)
@@ -490,6 +502,7 @@ The path subsystem provides 2D vector graphics capabilities with winding number 
 **Low-Level Access:**
 - `float *CGPathGetLastCommand(CGPath *path)`: Get last command pointer
 - `int CGPathGetLastCommandType(CGPath *path)`: Get last command type
+- `unsigned int _CGPathCommandFloats(int cmd)`: Number of floats a single command occupies in the float array (0 if the command is unknown)
 
 **Internal Functions (for rewinding):**
 - `void _CGPathRewindLastSubpath(struct CGPath *path)`: Rewind the last subpath
@@ -1078,5 +1091,5 @@ void   layout_button_row( void)
 
 ## 8. Version Information
 
-- Version: 0.0.2 (`MULLE__GFX_VERSION`)
+- Version: 0.1.0 (`MULLE__GFX_VERSION`)
 - Query: `unsigned int mulle_gfx_get_version_major(void)`, `mulle_gfx_get_version_minor(void)`, `mulle_gfx_get_version_patch(void)`, `uint32_t mulle_gfx_get_version(void)`

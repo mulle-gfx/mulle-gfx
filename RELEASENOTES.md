@@ -1,3 +1,33 @@
+## 0.1.0
+
+
+* Add `CAQuadraticBezierSplit` for De Casteljau splitting of a quadratic Bezier into `[0,t]` and `[t,1]` sub-curves
+* Document expanded `CGBitmapEncoding` channel-order and premultiplied-alpha variants, `CGBitmapEncodingNativeARGB32`, the `enum CGBitmapEncodingChannelOrder` type, and the corresponding order/alpha query and conversion functions
+* Document `CGBitmapGetRGBABytes` for batch-reading a pixel rectangle as straight RGBA bytes
+* Document ``_CGPathCommandFloats`` for looking up a path command's float-array size
+
+
+
+* run the behavioral tests of every amalgamated constituent with plain `cmake`/`ctest`, no mulle-sde required
+* suite is opt-in via ``-DBUILD_TESTING=ON`` and is never built or registered when mulle-gfx is used as a dependency
+* coverage for mulle-bitmap, mulle-color, mulle-geometry, mulle-layout, mulle-path and mulle-quadtree
+* vendored `stb_image` bumped to v2.34 and `stb_image_write` to v1.19, adding the ``stbi_info2`` struct API, the ``is_iphone_png`` flag and the ``*_strided`` write functions
+
+
+
+feature: add alternate channel-order and premultiplied-alpha bitmap encodings
+
+* new BGRA/ARGB/ABGR byte encodings, premultiplied-alpha variants, and `CGBitmapEncodingNativeARGB32` matching the Cairo ARGB32 memory layout
+* `CGBitmapEncodingGetChannelOrder`, `CGBitmapEncodingIsPremultipliedAlpha`, `CGBitmapEncodingWithChannelOrder`, `CGBitmapEncodingWithPremultipliedAlpha`, `CGBitmapEncodingByRemovingPremultipliedAlpha` and `CGBitmapEncodingIsRGBAOrder` helpers
+* new `CGBitmapGetRGBABytes` batch pixel read; shuffles channel order and unpremultiplies in integers, clipping the rect without entering the float path
+* `CGBitmapWriteToPNGFile` and `CGBitmapWriteToJPGFile` now accept any supported encoding and canonicalize channel order, premultiplied alpha and flipping to straight-alpha RGBA
+* new `CAQuadraticBezierSplit` De Casteljau split and `CGPathCalculateSubpathArea` / `CGPathFindSubpathIndices` path helpers
+* `CGPathAddArcToPoint` now builds a true tangent arc instead of a center approximation; zero-rotation arcs are treated as full circles
+* `CGRectApplyAffineTransformInline` now returns the true bounding box for rotation, skew and mirroring, and `CGAffineTransformMakeRotation` snaps to all four quarter turns
+* **behavior change:** `CGPathNearestStrokePoint`'s trailing argument (`radiusFuzz`) is now a full stroke width, tolerance is half of it
+* **behavior change:** path area is now signed by winding direction instead of always positive
+
+
 ### 0.0.2
 
 

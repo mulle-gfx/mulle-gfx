@@ -8,7 +8,7 @@
 #
 cmake_minimum_required( VERSION 3.15...99.99)
 
-project( mulle-gfx VERSION 0.0.2 LANGUAGES C)
+project( mulle-gfx VERSION 0.1.0 LANGUAGES C)
 
 #
 # The vendored constituent tests in test/ are opt-in. mulle-gfx is normally
