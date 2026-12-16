@@ -2,6 +2,9 @@
 
 
 
+
+
+
 * document `stb_image` ``stbi_info2`` family for querying image type, dimensions and flags without decoding
 * document ``_CGPathCommandFloats`` helper for walking raw path command arrays
 * document `CAQuadraticBezierSplit` for De Casteljau splitting of quadratic Béziers
